@@ -4,6 +4,8 @@
 	align-items: flex-start;
 	margin: 0 0 5px;
 	border: 2px solid gray;
+	padding: 0;
+	background: none;
 	break-inside: avoid;
 	cursor: pointer;
 }

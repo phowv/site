@@ -26,7 +26,7 @@ const CreateSection = () => {
 
 	const hasUnsavedWork = files.some((f) => f.status !== "uploaded");
 
-	const onDrop: React.DragEventHandler<HTMLDivElement> = (e) => {
+	const onDrop: React.DragEventHandler<HTMLButtonElement> = (e) => {
 		const droppedFiles = Array.from(e.dataTransfer.files ?? []);
 		addFiles(droppedFiles, metadata);
 	};

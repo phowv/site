@@ -11,7 +11,7 @@ interface UploadImageProps {
 const UploadImage = ({ file, setEditing, onLoad }: UploadImageProps) => {
 	const fileUrl = useBlobUrl(file.file);
 
-	const onImageClick: React.MouseEventHandler<HTMLDivElement> = (e) => {
+	const onImageClick: React.MouseEventHandler<HTMLButtonElement> = (e) => {
 		e.preventDefault();
 		setEditing(file.file.name);
 	};
@@ -25,7 +25,8 @@ const UploadImage = ({ file, setEditing, onLoad }: UploadImageProps) => {
 	};
 
 	return (
-		<div
+		<button
+			type="button"
 			onClick={onImageClick}
 			className={classes.uploadImage}
 			style={{ border: borderStyle[file.status ?? ""] }}
@@ -34,7 +35,7 @@ const UploadImage = ({ file, setEditing, onLoad }: UploadImageProps) => {
 			<p>{file.file.name}</p>
 			<p>{Math.round(file.file.size / 1024)} KB</p>
 			{file.metadata.title ? <p>Title: {file.metadata.title}</p> : null}
-		</div>
+		</button>
 	);
 };
 

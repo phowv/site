@@ -9,9 +9,9 @@ export interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 const Image = ({ src, open, containerStyle, ...props }: ImageProps) => {
 	return (
-		<div className={cl.imageCard} onClick={open} style={containerStyle}>
+		<button type="button" className={cl.imageCard} onClick={open} style={containerStyle}>
 			<img src={src} {...props} />
-		</div>
+		</button>
 	);
 };
 

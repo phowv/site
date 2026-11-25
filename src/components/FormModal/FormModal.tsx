@@ -16,7 +16,8 @@ const FormModal = ({ children, visible, close, next, prev }: FormModalProps) => 
 	}
 
 	return (
-		<div className={rootClasses.join(" ")} onClick={() => close()}>
+		<div className={rootClasses.join(" ")}>
+			<button type="button" className={cl.formModalBackdrop} aria-label="Close modal" onClick={close} />
 			{prev && (
 				<button
 					className={cl.formModalArrowButton}
@@ -43,7 +44,7 @@ const FormModal = ({ children, visible, close, next, prev }: FormModalProps) => 
 				</button>
 			)}
 
-			<div className={cl.formModalContent} onClick={(e) => e.stopPropagation()}>
+			<div className={cl.formModalContent}>
 				{children}
 			</div>
 		</div>

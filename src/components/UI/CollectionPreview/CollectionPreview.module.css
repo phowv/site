@@ -1,5 +1,10 @@
 .collectionPreview {
 	border: 2px solid gray;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: inherit;
 	position: relative;
 	overflow: hidden;
 	line-height: 0;
