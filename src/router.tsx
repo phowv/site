@@ -42,7 +42,7 @@ export const router = createBrowserRouter(
 				<Route path="create" element={<CreatePage />} />
 				<Route path="tags" element={<TagsPage />} />
 				<Route path="collection/create" element={<CollectionCreatePage />} />
-				<Route path="collections/my" element={<CollectionsPage viewSelfCollections={true}/>} />
+				<Route path="collections/my" element={<CollectionsPage viewSelfCollections={true} />} />
 				<Route path="collection/:collection_uuid/edit" element={<CollectionEditPage />} />
 			</Route>
 

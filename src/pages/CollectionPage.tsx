@@ -36,16 +36,15 @@ const CollectionPage = () => {
 	const nextPhoto = () => {
 		if (currentIndex === null) return;
 
-		setCurrentIndex((prev) => (prev === null ? null : (prev + 1) % (collection?.photos.length ?? 1)));
+		setCurrentIndex((prev) =>
+			prev === null ? null : (prev + 1) % (collection?.photos.length ?? 1),
+		);
 	};
 	const prevPhoto = () => {
 		if (currentIndex === null) return;
-		
-		
-		const len = (collection?.photos.length ?? 1);
-		setCurrentIndex((prev) =>
-			prev === null ? null : (prev - 1 + len) % len,
-		);
+
+		const len = collection?.photos.length ?? 1;
+		setCurrentIndex((prev) => (prev === null ? null : (prev - 1 + len) % len));
 	};
 
 	return (

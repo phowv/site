@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useRef, useState } from "react";
 import Dropzone from "../../UI/Dropzone/Dropzone";
 import UploadImageList from "../../UploadImageList/UploadImageList";
@@ -15,6 +16,7 @@ import UploadingImageEditingModal from "../../UploadingImageEditingModal/Uploadi
 import type { AccessModifier } from "../../../lib/api/types/accessModifier";
 
 const CreateSection = () => {
+	const { t } = useTranslation();
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const { files, setFiles, addFiles } = useCreateFiles();
 
@@ -127,10 +129,7 @@ const CreateSection = () => {
 
 	return (
 		<>
-			<UnsavedGuard
-				when={hasUnsavedWork}
-				message="Some photos are not uploaded yet. Leave anyway?"
-			/>
+			<UnsavedGuard when={hasUnsavedWork} message={t("photos.unsavedUploads")} />
 
 			{editingFileIndex !== null ? (
 				<UploadingImageEditingModal
@@ -144,19 +143,19 @@ const CreateSection = () => {
 				/>
 			) : null}
 			<section className={cl.section}>
-				<h3>General options</h3>
-				<p className={cl.text_muted}>Change all of files and set up default for future files</p>
+				<h3>{t("photos.generalOptions")}</h3>
+				<p className={cl.text_muted}>{t("photos.generalOptionsDescription")}</p>
 				<div className={cl.options}>
 					<label className={cl.options_text}>
-						Access level:
+						{t("access.level")}
 						<select
 							className={cl.options_text}
 							value={metadata.access_level}
 							onChange={accessLevelHandler}
 						>
-							<option value="private">private</option>
-							<option value="protected">protected</option>
-							<option value="public">public</option>
+							<option value="private">{t("access.privateLower")}</option>
+							<option value="protected">{t("access.protectedLower")}</option>
+							<option value="public">{t("access.publicLower")}</option>
 						</select>
 					</label>
 
@@ -172,25 +171,25 @@ const CreateSection = () => {
 					style={{ display: "none" }}
 				/>
 				<Dropzone onDrop={onDrop} onClick={files.length === 0 ? openFilePicker : undefined}>
-					{files.length == 0 ? <p>drag and drop .jpg images or click for select</p> : null}
+					{files.length == 0 ? <p>{t("photos.dropzone")}</p> : null}
 					<UploadImageList files={files} setEditing={setEditingFileIndex} />
 				</Dropzone>
 
 				<div className={cl.controls}>
 					<Button disabled={files.length === 0} onClick={uploadHandler}>
-						Upload
+						{t("common.upload")}
 					</Button>
 
 					<Button
 						disabled={files.length === 0}
 						onClick={() => {
-							if (confirm("Are you sure?")) setFiles([]);
+							if (confirm(t("common.confirm"))) setFiles([]);
 						}}
 					>
-						Clear
+						{t("common.clear")}
 					</Button>
 
-					{files.length !== 0 && <Button onClick={openFilePicker}>Add more</Button>}
+					{files.length !== 0 && <Button onClick={openFilePicker}>{t("common.addMore")}</Button>}
 				</div>
 			</section>
 		</>

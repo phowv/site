@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import type { SmallPhotoInfo } from "../../lib/api/collectionApi";
 import { fetchPhoto, type Photo } from "../../lib/api/photoApi";
@@ -14,6 +15,7 @@ interface LoadImageViewingModalProps {
 }
 
 const LoadImageViewingModal = ({ photoDesc, close, next, prev }: LoadImageViewingModalProps) => {
+	const { t } = useTranslation();
 	const [status, setStatus] = useState("empty");
 	const [photo, setPhoto] = useState<Photo>();
 
@@ -48,14 +50,14 @@ const LoadImageViewingModal = ({ photoDesc, close, next, prev }: LoadImageViewin
 
 	return (
 		<>
-			{status == "loading" && <p>Loading...</p>}
-			{status == "error" && <p>Loading error</p>}
+			{status == "loading" && <p>{t("common.loading")}</p>}
+			{status == "error" && <p>{t("common.loadingError")}</p>}
 			{status == "loaded" && photo && (
 				<FormModal visible={true} close={close} next={next} prev={prev}>
 					<div className={cl.imageDescription}>
 						<h1>{photo.title}</h1>
 						<p>
-							Owner:{" "}
+							{t("photos.owner")}{" "}
 							<a href={`${window.location.origin}/profile/${photo.owner_login}`}>
 								{photo.owner_login}
 							</a>
@@ -65,7 +67,7 @@ const LoadImageViewingModal = ({ photoDesc, close, next, prev }: LoadImageViewin
 
 					{photo.tags.length !== 0 ? (
 						<div className={cl.imageTagsDiv}>
-							<p>Tags:</p>
+							<p>{t("tags.label")}</p>
 							{photo.tags.map((tag) => (
 								<p key={tag.tag_uuid} className={cl.imageTagName}>
 									#{tag.tag_name}
@@ -76,11 +78,11 @@ const LoadImageViewingModal = ({ photoDesc, close, next, prev }: LoadImageViewin
 
 					<SecureImg
 						className={cl.viewingImage}
-						alt="image"
+						alt={t("photos.imageAlt")}
 						photoUuid={photoDesc.photo_uuid}
 						accessKey={photoDesc.access_key}
 					/>
-					<Button onClick={close}>done</Button>
+					<Button onClick={close}>{t("common.doneLower")}</Button>
 				</FormModal>
 			)}
 		</>

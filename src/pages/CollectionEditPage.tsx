@@ -99,13 +99,10 @@ const CollectionEditPage = () => {
 
 		try {
 			await Promise.all(
-				selectedToAdd.map((photo) =>
-					addPhotoToCollection(collection_uuid, photo.photo_uuid),
-				),
+				selectedToAdd.map((photo) => addPhotoToCollection(collection_uuid, photo.photo_uuid)),
 			);
 			await loadCollection();
 		} catch (err) {
-			
 			console.error("Error add photo to collection: ", err);
 		}
 	};
@@ -113,7 +110,7 @@ const CollectionEditPage = () => {
 	const handleClear = () => {
 		setSelectedToAdd([]);
 		setSelectedToDelete([]);
-	}
+	};
 
 	const generateAccessLinkHandler = () => {
 		if (!collection_uuid) return;
@@ -156,11 +153,13 @@ const CollectionEditPage = () => {
 		<Container>
 			<div>
 				<Link to="/collections/my">Back</Link>
-				{error && <p style={{color: 'red'}}>{error}</p>}
+				{error && <p style={{ color: "red" }}>{error}</p>}
 
 				{selectedToDelete.length !== 0 && <Button onClick={handleRemove}>Remove</Button>}
 				{selectedToAdd.length !== 0 && <Button onClick={handleAdd}>Add</Button>}
-				{(selectedToDelete.length !== 0 || selectedToAdd.length !== 0) && <Button onClick={handleClear}>Clear</Button>}
+				{(selectedToDelete.length !== 0 || selectedToAdd.length !== 0) && (
+					<Button onClick={handleClear}>Clear</Button>
+				)}
 
 				<label>
 					<p>Link access duration (minutes):</p>
@@ -171,7 +170,7 @@ const CollectionEditPage = () => {
 						min={1}
 					/>
 				</label>
-				
+
 				<Button onClick={generateAccessLinkHandler}>Generate access link</Button>
 				<Button onClick={deleteAccessLinkHandler}>Delete access link</Button>
 
@@ -204,7 +203,7 @@ const CollectionEditPage = () => {
 
 								const img = (
 									<SecureImage
-										containerStyle={{border: isSelected ? "2px solid red" : undefined}}
+										containerStyle={{ border: isSelected ? "2px solid red" : undefined }}
 										key={photoDesc.photo_uuid}
 										open={() => {
 											setSelectedToAdd([]);
@@ -214,7 +213,7 @@ const CollectionEditPage = () => {
 													return prev.filter((p) => p.photo_uuid !== photoDesc.photo_uuid);
 												}
 												return [...prev, photoDesc];
-											})
+											});
 										}}
 										photoUuid={photoDesc.photo_uuid}
 										photoSize={requirePhotoSize}
@@ -235,14 +234,12 @@ const CollectionEditPage = () => {
 							columnGap: "5px",
 						}}
 					>
-							{availablePhotos.map((photoDesc) => {
-								const isSelected = selectedToAdd.some(
-									(p) => p.photo_uuid === photoDesc.photo_uuid,
-								);
+						{availablePhotos.map((photoDesc) => {
+							const isSelected = selectedToAdd.some((p) => p.photo_uuid === photoDesc.photo_uuid);
 
-								const img = (
+							const img = (
 								<SecureImage
-									containerStyle={{border: isSelected ? "2px solid green" : undefined}}
+									containerStyle={{ border: isSelected ? "2px solid green" : undefined }}
 									key={photoDesc.photo_uuid}
 									open={() => {
 										setSelectedToDelete([]);
@@ -252,7 +249,7 @@ const CollectionEditPage = () => {
 												return prev.filter((p) => p.photo_uuid !== photoDesc.photo_uuid);
 											}
 											return [...prev, photoDesc];
-										})
+										});
 									}}
 									photoUuid={photoDesc.photo_uuid}
 									photoSize={requirePhotoSize}

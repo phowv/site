@@ -19,3 +19,16 @@
 	display: block;
 	box-sizing: border-box;
 }
+
+.wrapper {
+	width: 100%;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+}
+.button {
+	position: static;
+	justify-self: start;
+}
+.image {
+	max-height: max(160px, calc(100dvh - 9rem));
+}

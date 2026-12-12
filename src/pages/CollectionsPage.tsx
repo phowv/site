@@ -9,13 +9,9 @@ interface Props {
 const CollectionsPage = ({ viewSelfCollections }: Props) => {
 	return (
 		<Container>
-			{viewSelfCollections &&
-				<Link to="/collection/create">
-					Create collection
-				</Link>
-			}
+			{viewSelfCollections && <Link to="/collection/create">Create collection</Link>}
 
-			<CollectionsSection viewSelfCollections={viewSelfCollections}/>
+			<CollectionsSection viewSelfCollections={viewSelfCollections} />
 		</Container>
 	);
 };

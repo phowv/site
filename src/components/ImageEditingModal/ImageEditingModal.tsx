@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateError } from "../../i18n/translateError";
 import { useEffect, useState } from "react";
 import {
 	deletePhoto,
@@ -21,6 +23,7 @@ interface ImageEditingModalProps extends ImageViewingModalProps {
 }
 
 const ImageEditingModal = (props: ImageEditingModalProps) => {
+	const { t } = useTranslation();
 	const [title, setTitle] = useState(props.photoDesc.title);
 	const [description, setDescription] = useState(props.photoDesc.description);
 	const [tags, setTags] = useState<string[]>(props.photoDesc.tags.map((t) => t.tag_uuid));
@@ -74,7 +77,7 @@ const ImageEditingModal = (props: ImageEditingModalProps) => {
 				await patchPhoto(props.photoDesc.photo_uuid, patchData);
 				props.onChangePhoto();
 			} catch {
-				alert("Error update photo");
+				alert(t("photos.updateError"));
 			}
 		}
 
@@ -90,7 +93,7 @@ const ImageEditingModal = (props: ImageEditingModalProps) => {
 			tags.length !== photoTags.length ||
 			!photoTags.every((v) => tags.includes(v.tag_uuid))
 		) {
-			const ok = confirm("Are you sure?");
+			const ok = confirm(t("common.confirm"));
 			if (!ok) return;
 		}
 
@@ -98,14 +101,14 @@ const ImageEditingModal = (props: ImageEditingModalProps) => {
 	};
 
 	const deletePhotoCallback = async () => {
-		const ok = confirm("Are you sure?");
+		const ok = confirm(t("common.confirm"));
 		if (!ok) return;
 
 		try {
 			await deletePhoto(props.photoDesc.photo_uuid);
 			props.onChangePhoto();
 		} catch {
-			alert("Error delete photo");
+			alert(t("photos.deleteError"));
 		}
 
 		props.close();
@@ -149,7 +152,7 @@ const ImageEditingModal = (props: ImageEditingModalProps) => {
 			<div className={cl.viewingContainer}>
 				<SecureImg
 					className={cl.viewingImage}
-					alt="image"
+					alt={t("photos.imageAlt")}
 					photoUuid={props.photoDesc.photo_uuid}
 					accessKey={props.photoDesc.access_key}
 					photoSize={PhotoSize.medium}
@@ -157,38 +160,38 @@ const ImageEditingModal = (props: ImageEditingModalProps) => {
 
 				<div className={cl.options}>
 					<label>
-						<p>Title:</p>
+						<p>{t("common.titleLabel")}</p>
 						<Input value={title} onChange={(e) => setTitle(e.target.value)} />
 					</label>
 
 					<label>
-						<p>Description:</p>
+						<p>{t("common.descriptionLabel")}</p>
 						<Input value={description} onChange={(e) => setDescription(e.target.value)} />
 					</label>
 
 					<label className={cl.options_text}>
-						Access level:
+						{t("access.level")}
 						<select
 							className={cl.options_text}
 							value={accessLevel}
 							onChange={(e) => setAccessLevel(e.target.value as AccessModifier)}
 						>
-							<option value={AccessModifier.private}>private</option>
-							<option value={AccessModifier.protected}>protected</option>
-							<option value={AccessModifier.public}>public</option>
+							<option value={AccessModifier.private}>{t("access.privateLower")}</option>
+							<option value={AccessModifier.protected}>{t("access.protectedLower")}</option>
+							<option value={AccessModifier.public}>{t("access.publicLower")}</option>
 						</select>
 					</label>
 
 					<TagSelector tags={tags} setTags={setTags} />
 
 					<div>
-						<Button onClick={cancelPhotoCallback}>Cancel</Button>
-						<Button onClick={deletePhotoCallback}>Delete</Button>
-						<Button onClick={doneEditingCallback}>Done</Button>
+						<Button onClick={cancelPhotoCallback}>{t("common.cancel")}</Button>
+						<Button onClick={deletePhotoCallback}>{t("common.delete")}</Button>
+						<Button onClick={doneEditingCallback}>{t("common.done")}</Button>
 					</div>
 
 					<label>
-						<p>Link access duration (minutes):</p>
+						<p>{t("access.duration")}</p>
 						<Input
 							value={expiresDuration}
 							onChange={(e) => setExpiresDuration(Number(e.target.value))}
@@ -197,14 +200,16 @@ const ImageEditingModal = (props: ImageEditingModalProps) => {
 						/>
 					</label>
 					<div className={cl.line}>
-						<Button onClick={generateAccessLinkHandler}>Generate access link</Button>
-						<Button onClick={deleteAccessLinkHandler}>Delete access link</Button>
+						<Button onClick={generateAccessLinkHandler}>{t("access.generateLink")}</Button>
+						<Button onClick={deleteAccessLinkHandler}>{t("access.deleteLink")}</Button>
 					</div>
 
 					{accessLink !== "" && (
-						<Button onClick={copyAccessLink}>{copied ? "Copied" : "Copy access link"}</Button>
+						<Button onClick={copyAccessLink}>
+							{copied ? t("access.copied") : t("access.copyLink")}
+						</Button>
 					)}
-					{error && <p className={cl.error}>{error}</p>}
+					{error && <p className={cl.error}>{translateError(t, error)}</p>}
 				</div>
 			</div>
 		</FormModal>

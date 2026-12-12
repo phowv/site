@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import useSecurePhoto from "../../../lib/hooks/useSecurePhoto";
 
@@ -9,10 +10,11 @@ interface SecureImgProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 }
 
 const SecureImg = ({ photoUuid, accessKey, photoSize, onLoad, ...props }: SecureImgProps) => {
+	const { t } = useTranslation();
 	const src = useSecurePhoto(photoUuid, accessKey, photoSize);
 
 	if (src === "") {
-		return <p>Image is not loaded</p>;
+		return <p>{t("photos.notLoaded")}</p>;
 	}
 
 	return <img src={src} {...props} onLoad={onLoad} />;

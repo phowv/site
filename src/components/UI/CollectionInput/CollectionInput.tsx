@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import cl from "./CollectionInput.module.css";
 import Input from "../Input/Input";
@@ -10,6 +11,7 @@ interface CollectionInputProps {
 }
 
 const CollectionInput = ({ upload }: CollectionInputProps) => {
+	const { t } = useTranslation();
 	const [collection, setCollection] = useState<UploadingCollectionMetadata>({
 		title: "",
 		access_level: AccessModifier.private,
@@ -30,7 +32,7 @@ const CollectionInput = ({ upload }: CollectionInputProps) => {
 
 	const validateAndUpload = async () => {
 		if (collection.title === "") {
-			setError("Collection name must be set");
+			setError("collections.nameRequired");
 			return;
 		}
 
@@ -42,8 +44,8 @@ const CollectionInput = ({ upload }: CollectionInputProps) => {
 
 	return (
 		<div className={cl.tagInput}>
-			<h1>Create collection</h1>
-			{error && <p style={{ color: "red" }}>{error}</p>}
+			<h1>{t("collections.create")}</h1>
+			{error && <p style={{ color: "red" }}>{t(error)}</p>}
 
 			<form
 				onSubmit={(e) => {
@@ -52,28 +54,28 @@ const CollectionInput = ({ upload }: CollectionInputProps) => {
 				}}
 			>
 				<Input
-					placeholder="Collection name..."
+					placeholder={t("collections.namePlaceholder")}
 					value={collection.title}
 					onChange={(e) => setCollectionTitle(e.target.value)}
 				/>
 
 				<Input
-					placeholder="Collection description (optional)..."
+					placeholder={t("collections.descriptionPlaceholder")}
 					value={collection.description ?? ""}
 					onChange={(e) => setCollectionDescription(e.target.value)}
 				/>
 
-				<p>Access level:</p>
+				<p>{t("access.level")}</p>
 				<select
 					value={collection.access_level}
 					onChange={(e) => setCollectionAccessLevel(e.target.value as AccessModifier)}
 				>
-					<option value={AccessModifier.private}>Private</option>
-					<option value={AccessModifier.protected}>Protected</option>
-					<option value={AccessModifier.public}>Public</option>
+					<option value={AccessModifier.private}>{t("access.private")}</option>
+					<option value={AccessModifier.protected}>{t("access.protected")}</option>
+					<option value={AccessModifier.public}>{t("access.public")}</option>
 				</select>
 
-				<Button>Save</Button>
+				<Button>{t("common.save")}</Button>
 			</form>
 		</div>
 	);

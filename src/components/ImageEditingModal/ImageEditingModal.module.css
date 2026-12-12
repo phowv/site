@@ -50,3 +50,37 @@
 	color: var(--warning);
 	align-self: center;
 }
+
+.viewingContainer > * {
+	min-width: 0;
+}
+.viewingImage {
+	max-width: 45vw;
+	align-self: flex-start;
+}
+.options {
+	min-width: 0;
+	grid-template-columns: minmax(0, 1fr);
+}
+.options_text {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+	.viewingContainer {
+		flex-direction: column;
+		max-width: 100%;
+		width: min(100%, 640px);
+	}
+	.viewingImage {
+		max-width: 100%;
+		max-height: 45dvh;
+		align-self: center;
+	}
+	.options_text {
+		font-size: 1rem;
+	}
+}
+
+.line {
+	flex-wrap: wrap;
+}

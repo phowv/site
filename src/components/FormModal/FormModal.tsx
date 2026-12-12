@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import cl from "./FormModal.module.css";
 
@@ -10,6 +11,7 @@ interface FormModalProps {
 }
 
 const FormModal = ({ children, visible, close, next, prev }: FormModalProps) => {
+	const { t } = useTranslation();
 	const rootClasses = [cl.formModal];
 	if (visible) {
 		rootClasses.push(cl.active);
@@ -17,7 +19,12 @@ const FormModal = ({ children, visible, close, next, prev }: FormModalProps) => 
 
 	return (
 		<div className={rootClasses.join(" ")}>
-			<button type="button" className={cl.formModalBackdrop} aria-label="Close modal" onClick={close} />
+			<button
+				type="button"
+				className={cl.formModalBackdrop}
+				aria-label={t("common.closeModal")}
+				onClick={close}
+			/>
 			{prev && (
 				<button
 					className={cl.formModalArrowButton}
@@ -44,9 +51,7 @@ const FormModal = ({ children, visible, close, next, prev }: FormModalProps) => 
 				</button>
 			)}
 
-			<div className={cl.formModalContent}>
-				{children}
-			</div>
+			<div className={cl.formModalContent}>{children}</div>
 		</div>
 	);
 };

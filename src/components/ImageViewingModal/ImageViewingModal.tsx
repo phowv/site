@@ -1,5 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
-import { PhotoSize, type Photo } from "../../lib/api/photoApi";
+import { likePhoto, PhotoSize, type Photo } from "../../lib/api/photoApi";
 import FormModal from "../FormModal/FormModal";
 import Button from "../UI/Button/Button";
 import SecureImg from "../UI/SecureImg/SecureImg";
@@ -14,6 +15,7 @@ export interface ImageViewingModalProps {
 }
 
 const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalProps) => {
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 
 	useEffect(() => {
@@ -31,12 +33,22 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	});
+
+	const handleLike = () => {
+		likePhoto(photoDesc.photo_uuid).catch((err: string) =>
+			console.error(`Failed to like photo: ${err}`),
+		);
+	};
+
 	return (
 		<FormModal visible={true} close={close} next={next} prev={prev}>
 			<div className={cl.imageDescription}>
 				<h1>{photoDesc.title}</h1>
 				<p>
-					Owner:{" "}
+					{t("photos.likes")} {photoDesc.likes_count}
+				</p>
+				<p>
+					{t("photos.owner")}{" "}
 					<a href={`${window.location.origin}/profile/${photoDesc.owner_login}`}>
 						{photoDesc.owner_login}
 					</a>
@@ -46,7 +58,7 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 
 			{photoDesc.tags.length !== 0 ? (
 				<div className={cl.imageTagsDiv}>
-					<p>Tags:</p>
+					<p>{t("tags.label")}</p>
 					{photoDesc.tags.map((tag) => (
 						<p key={tag.tag_uuid} className={cl.imageTagName}>
 							#{tag.tag_name}
@@ -57,13 +69,16 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 
 			<SecureImg
 				className={cl.viewingImage}
-				alt="image"
+				alt={t("photos.imageAlt")}
 				photoUuid={photoDesc.photo_uuid}
 				accessKey={photoDesc.access_key}
 				photoSize={PhotoSize.medium}
 			/>
-			<Button onClick={close}>done</Button>
-			<Button onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`)}>Open full</Button>
+			<Button onClick={close}>{t("common.doneLower")}</Button>
+			<Button onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`)}>
+				{t("photos.openFull")}
+			</Button>
+			<Button onClick={handleLike}>{t("photos.like")}</Button>
 		</FormModal>
 	);
 };

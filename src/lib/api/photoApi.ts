@@ -11,6 +11,7 @@ export interface Photo {
 	created_at: number;
 	took_at: number;
 	access_level: AccessModifier;
+	likes_count: number;
 }
 
 export interface Tag {
@@ -169,6 +170,18 @@ export async function patchPhoto(photo_uuid: string, patchPhotoProps: PatchPhoto
 		const errorText = error.response?.data.error ?? error.message ?? "<unknown error>";
 
 		console.error(`[api] Error patching photo ${errorText}`);
+		throw new Error(errorText);
+	}
+}
+
+export async function likePhoto(photo_uuid: string) {
+	try {
+		const response = await api.post(`/photo/${photo_uuid}/like`);
+		return response.data;
+	} catch (error: any) {
+		const errorText = error.response?.data.error ?? error.message ?? "<unknown error>";
+
+		console.error(`[api] Error like photo ${errorText}`);
 		throw new Error(errorText);
 	}
 }

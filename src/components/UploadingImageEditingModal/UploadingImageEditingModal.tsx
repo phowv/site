@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import FormModal from "../FormModal/FormModal";
 import Input from "../UI/Input/Input";
@@ -26,6 +27,7 @@ const UploadingImageEditingModal = ({
 	next,
 	prev,
 }: UploadingImageEditingModalProps) => {
+	const { t } = useTranslation();
 	const editingFileSrc = useBlobUrl(inputFile.file);
 
 	useEffect(() => {
@@ -52,7 +54,7 @@ const UploadingImageEditingModal = ({
 
 	const doneEditing = (isRemove: boolean = false) => {
 		if (isRemove) {
-			const ok = confirm("Are you sure?");
+			const ok = confirm(t("common.confirm"));
 			if (!ok) return;
 
 			close(true);
@@ -65,17 +67,21 @@ const UploadingImageEditingModal = ({
 	return (
 		<FormModal visible={visible} close={doneEditing} next={next} prev={prev}>
 			<div className={cl.container}>
-				{editingFileSrc ? <img src={editingFileSrc} className={cl.image} /> : <p>Editing image</p>}
+				{editingFileSrc ? (
+					<img src={editingFileSrc} className={cl.image} />
+				) : (
+					<p>{t("photos.editing")}</p>
+				)}
 
 				<div>
-					<p>File name: {inputFile.file.name}</p>
-					<p>File size: {Math.round(inputFile.file.size / 1024)} KB</p>
+					<p>{t("photos.fileName", { name: inputFile.file.name })}</p>
+					<p>{t("photos.fileSize", { size: Math.round(inputFile.file.size / 1024) })}</p>
 
 					<div className={cl.options}>
 						<label>
-							Type image title:
+							{t("photos.enterTitle")}
 							<Input
-								placeholder="Image title (optional)..."
+								placeholder={t("photos.titlePlaceholder")}
 								value={inputFile.metadata.title ?? ""}
 								onChange={(e) =>
 									updateFile((prev) => ({
@@ -87,9 +93,9 @@ const UploadingImageEditingModal = ({
 						</label>
 
 						<label>
-							Type image description:
+							{t("photos.enterDescription")}
 							<Input
-								placeholder="Image description (optional)..."
+								placeholder={t("photos.descriptionPlaceholder")}
 								value={inputFile.metadata.description ?? ""}
 								onChange={(e) =>
 									updateFile((prev) => ({
@@ -101,7 +107,7 @@ const UploadingImageEditingModal = ({
 						</label>
 
 						<label className={cl.options_text}>
-							Access level:
+							{t("access.level")}
 							<select
 								className={cl.options_text}
 								value={inputFile.metadata.access_level}
@@ -112,15 +118,15 @@ const UploadingImageEditingModal = ({
 									}))
 								}
 							>
-								<option value={AccessModifier.private}>private</option>
-								<option value={AccessModifier.protected}>protected</option>
-								<option value={AccessModifier.public}>public</option>
+								<option value={AccessModifier.private}>{t("access.privateLower")}</option>
+								<option value={AccessModifier.protected}>{t("access.protectedLower")}</option>
+								<option value={AccessModifier.public}>{t("access.publicLower")}</option>
 							</select>
 						</label>
 					</div>
 
 					<TagSelector
-						label="Tags"
+						label={t("tags.title")}
 						tags={inputFile.metadata.tag_uuids ?? []}
 						setTags={(tagsModify) =>
 							updateFile((prev) => ({
@@ -134,11 +140,11 @@ const UploadingImageEditingModal = ({
 					/>
 
 					<br />
-					<Button onClick={() => rotateEditingImage(false)}>Rotate left</Button>
-					<Button onClick={() => rotateEditingImage(true)}>Rotate right</Button>
+					<Button onClick={() => rotateEditingImage(false)}>{t("photos.rotateLeft")}</Button>
+					<Button onClick={() => rotateEditingImage(true)}>{t("photos.rotateRight")}</Button>
 					<br />
-					<Button onClick={() => doneEditing(true)}>Remove</Button>
-					<Button onClick={() => doneEditing()}>Done</Button>
+					<Button onClick={() => doneEditing(true)}>{t("common.remove")}</Button>
+					<Button onClick={() => doneEditing()}>{t("common.done")}</Button>
 				</div>
 			</div>
 		</FormModal>

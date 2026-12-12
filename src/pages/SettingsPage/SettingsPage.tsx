@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { PhotoSize } from "../../lib/api/photoApi";
 import cl from "./SettingsPage.module.css";
@@ -5,6 +6,8 @@ import { applyTheme, type ThemeMode } from "../../lib/utils/themeUtils";
 import Container from "../../components/UI/Container/Container";
 
 const SettingsPage = () => {
+	const { t, i18n } = useTranslation();
+
 	const [feedImageColumnsCount, setFeedImageColumnsCount] = useState(
 		() => localStorage.getItem("feedImageColumnsCount") ?? "5",
 	);
@@ -26,7 +29,7 @@ const SettingsPage = () => {
 	return (
 		<Container className={cl.container}>
 			<label className={cl.settings_line}>
-				<p>Feed image columns count: {feedImageColumnsCount}</p>
+				<p>{t("settings.columnsCount", { columns: feedImageColumnsCount })}</p>
 				<input
 					type="range"
 					min="2"
@@ -42,7 +45,7 @@ const SettingsPage = () => {
 			</label>
 
 			<label className={cl.settings_line}>
-				<p>Theme mode: </p>
+				<p>{t("settings.themeMode")} </p>
 				<select
 					value={themeMode}
 					onChange={(e) => {
@@ -51,9 +54,21 @@ const SettingsPage = () => {
 					}}
 					className={cl.settings_droplist}
 				>
-					<option value="system">System</option>
-					<option value="light">Light</option>
-					<option value="dark">Dark</option>
+					<option value="system">{t("settings.system")}</option>
+					<option value="light">{t("settings.light")}</option>
+					<option value="dark">{t("settings.dark")}</option>
+				</select>
+			</label>
+			<label className={cl.settings_line}>
+				<p>{t("settings.language")}</p>
+				<select
+					aria-label="Language"
+					value={i18n.resolvedLanguage}
+					onChange={(e) => i18n.changeLanguage(e.target.value)}
+					className={cl.settings_droplist}
+				>
+					<option value="ru">Русский</option>
+					<option value="en">English</option>
 				</select>
 			</label>
 		</Container>

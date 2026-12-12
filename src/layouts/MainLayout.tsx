@@ -15,35 +15,21 @@ export default function MainLayout() {
 					<NavLink to="/">
 						<img className={cl.header__home_icon} src="/ico.svg" alt="Home" />
 					</NavLink>
-					<Link to="/collections">
-						Collections
-					</Link>
-					<Link to="/settings">
-						Settings
-					</Link>
-					<Link to="/profile">
-						Profile
-					</Link>
-					<Link to="/create">
-						Create
-					</Link>
+					<Link to="/collections">Collections</Link>
+					<Link to="/settings">Settings</Link>
+					<Link to="/profile">Profile</Link>
+					<Link to="/create">Create</Link>
 					{/* <Link  to="/tags">Tags</Link> */}
 
 					{isAuth ? (
 						<>
 							<p>Hello, {user?.login}</p>
-							<A onClick={logout}>
-								Logout
-							</A>
+							<A onClick={logout}>Logout</A>
 						</>
 					) : (
 						<>
-							<Link to="/login">
-								Login
-							</Link>
-							<Link to="/register">
-								Register
-							</Link>
+							<Link to="/login">Login</Link>
+							<Link to="/register">Register</Link>
 						</>
 					)}
 				</nav>

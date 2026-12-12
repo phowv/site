@@ -8,6 +8,8 @@ import {
 import CollectionPreview from "../../UI/CollectionPreview/CollectionPreview";
 import { useNavigate } from "react-router-dom";
 import cl from "./CollectionsSection.module.css";
+import type { LoadingStatus } from "../../UI/Status/Status";
+import Status from "../../UI/Status/Status";
 
 interface CollectionSectionProps {
 	owner_login?: string;
@@ -22,22 +24,23 @@ interface CollectionWithPreview extends SimpleCollection {
 }
 
 const CollectionsSection = ({ owner_login, viewSelfCollections }: CollectionSectionProps) => {
-	const [status, setStatus] = useState("empty");
+	const [status, setStatus] = useState<LoadingStatus>("undefined");
 	const [collectionsList, setCollectionsList] = useState<Array<CollectionWithPreview>>([]);
 
 	const navigate = useNavigate();
 
 	useEffect(() => {
 		setStatus("loading");
-		let collectionsPromise: Promise<Array<SimpleCollection>>
+		let collectionsPromise: Promise<Array<SimpleCollection>>;
 
 		if (viewSelfCollections) {
-			collectionsPromise = fetchSelfCollections()
+			collectionsPromise = fetchSelfCollections();
 		} else {
-			collectionsPromise = fetchCollections(owner_login)
+			collectionsPromise = fetchCollections(owner_login);
 		}
-		
-		collectionsPromise.then(async (collections) => {
+
+		collectionsPromise
+			.then(async (collections) => {
 				const newCollections = await Promise.all(
 					collections.map(async (collection) => {
 						// TODO: use request for get preview when it will created
@@ -61,36 +64,31 @@ const CollectionsSection = ({ owner_login, viewSelfCollections }: CollectionSect
 	}, []);
 
 	return (
-		<>
-			{status == "loading" && <p>Loading...</p>}
-			{status == "error" && <p>Loading error</p>}
-			{status == "loaded" && collectionsList.length == 0 ? (
-				<p>Collections list is empty</p>
-			) : (
-				<section
-					className={cl.section}
-					style={{
-						columnCount: localStorage.getItem("feedImageColumnsCount") ?? "5",
-						columnGap: "4px",
-					}}
-				>
-					{collectionsList.map((collection) => (
-						<CollectionPreview
-							key={collection.collection_uuid}
-							collection={collection}
-							open={() => {
-								if (viewSelfCollections) {
-									navigate(`/collection/${collection.collection_uuid}/edit`);
-								} else {
-									navigate(`/collection/${collection.collection_uuid}`);
-								}
-							}}
-							previewPhoto={collection.previewPhoto}
-						/>
-					))}
-				</section>
-			)}
-		</>
+		<Status status={status}>
+			<section
+				className={cl.section}
+				style={{
+					columnCount: localStorage.getItem("feedImageColumnsCount") ?? "5",
+					columnWidth: "140px",
+					columnGap: "4px",
+				}}
+			>
+				{collectionsList.map((collection) => (
+					<CollectionPreview
+						key={collection.collection_uuid}
+						collection={collection}
+						open={() => {
+							if (viewSelfCollections) {
+								navigate(`/collection/${collection.collection_uuid}/edit`);
+							} else {
+								navigate(`/collection/${collection.collection_uuid}`);
+							}
+						}}
+						previewPhoto={collection.previewPhoto}
+					/>
+				))}
+			</section>
+		</Status>
 	);
 };
 

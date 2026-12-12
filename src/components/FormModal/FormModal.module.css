@@ -58,3 +58,33 @@
 	background-color: var(--light-bg);
 	opacity: 0.8;
 }
+
+.formModal {
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: 1rem;
+}
+.formModalContent {
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+	.formModal {
+		padding: 0.5rem;
+	}
+	.formModalContent {
+		padding: 1rem;
+	}
+	.formModalArrowButton {
+		position: fixed;
+		top: auto;
+		bottom: 0.5rem;
+		width: 44px;
+		margin: 0.5rem;
+		z-index: 10;
+	}
+	.formModal:has(.formModalArrowButton) {
+		padding-bottom: 4.5rem;
+	}
+}

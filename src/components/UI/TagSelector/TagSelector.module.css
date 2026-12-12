@@ -22,3 +22,17 @@
 .tagRemoveItem:hover {
 	color: var(--warning);
 }
+
+@media (max-width: 600px) {
+	.tagSelector {
+		margin: 0.5rem 0;
+		padding: 0.5rem;
+	}
+	.tagsList {
+		max-height: 20dvh;
+	}
+	.tagAddItem,
+	.tagRemoveItem {
+		padding-block: 0.4rem;
+	}
+}

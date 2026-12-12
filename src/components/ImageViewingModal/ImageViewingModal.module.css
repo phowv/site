@@ -25,3 +25,13 @@
 .imageTagName {
 	font-weight: bold;
 }
+
+.imageDescription {
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+@media (max-width: 600px) {
+	.viewingImage {
+		max-height: 65dvh;
+	}
+}

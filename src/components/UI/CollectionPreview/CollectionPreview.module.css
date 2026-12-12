@@ -58,3 +58,16 @@
 	width: 100%;
 	margin: 8px;
 }
+
+.collectionPreview {
+	width: 100%;
+	min-width: 0;
+	break-inside: avoid;
+	margin-bottom: 4px;
+}
+.title {
+	font-size: clamp(0.9rem, 2vw, 1.5rem);
+}
+.noPreview .descriptionContainer {
+	margin: 0;
+}

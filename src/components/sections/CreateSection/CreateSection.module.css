@@ -29,3 +29,35 @@
 .text_muted {
 	color: var(--muted);
 }
+
+.section {
+	transform: none;
+	margin: 3rem auto 1rem;
+	grid-template-columns: minmax(0, 1fr);
+}
+.options > * {
+	min-width: 0;
+}
+.controls {
+	flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+	.section {
+		width: calc(100% - 2 * var(--default-space));
+	}
+}
+@media (max-width: 600px) {
+	.section {
+		margin-top: 1rem;
+	}
+	.options {
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+	.options_text {
+		font-size: 1rem;
+	}
+	.controls > * {
+		flex: 1 1 auto;
+	}
+}

@@ -15,3 +15,8 @@
 	height: auto;
 	display: block;
 }
+
+.imageCard {
+	width: 100%;
+	min-width: 0;
+}

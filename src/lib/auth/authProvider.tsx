@@ -15,7 +15,7 @@ interface Props {
 	children: React.ReactNode;
 }
 
-export  function AuthProvider({ children }: Props) {
+export function AuthProvider({ children }: Props) {
 	const [user, setUser] = useState<User | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const navigate = useNavigate();

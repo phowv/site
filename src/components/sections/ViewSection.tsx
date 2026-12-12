@@ -1,15 +1,16 @@
 import { useState } from "react";
 import ImageViewingModal from "../ImageViewingModal/ImageViewingModal";
 import ImageSection from "./ImageSection";
-import type { Photo } from "../../lib/api/photoApi";
+import usePhotosList from "../../lib/hooks/usePhotosList";
+import Status from "../UI/Status/Status";
 
 interface ViewSectionProps {
 	owner_login?: string;
 }
 
 const ViewSection = ({ owner_login }: ViewSectionProps) => {
+	const { photosList, connected, status } = usePhotosList({ ownerLogin: owner_login });
 	const [currentIndex, setCurrentIndex] = useState<number | null>(null);
-	const [photosList, setPhotosList] = useState<Array<Photo>>([]);
 
 	const openPhoto = (index: number) => setCurrentIndex(index);
 	const closePhoto = () => setCurrentIndex(null);
@@ -26,7 +27,8 @@ const ViewSection = ({ owner_login }: ViewSectionProps) => {
 	};
 
 	return (
-		<>
+		<Status status={status}>
+			<p>{connected ? "Online" : "Offline"}</p>
 			{currentIndex !== null && (
 				<ImageViewingModal
 					photoDesc={photosList[currentIndex]}
@@ -35,13 +37,8 @@ const ViewSection = ({ owner_login }: ViewSectionProps) => {
 					prev={prevPhoto}
 				/>
 			)}
-			<ImageSection
-				photosList={photosList}
-				setPhotosList={setPhotosList}
-				openPhoto={openPhoto}
-				owner_login={owner_login}
-			/>
-		</>
+			<ImageSection photosList={photosList} openPhoto={openPhoto} />
+		</Status>
 	);
 };
 
