@@ -15,4 +15,15 @@ const Image = ({ src, open, containerStyle, ...props }: ImageProps) => {
 	);
 };
 
+export function PhotoSkeleton({ message }: { message?: string }) {
+	return (
+		<div
+			className={`${cl.skeleton} ${message ? cl.skeletonError : ""}`}
+			aria-hidden={message ? undefined : true}
+		>
+			{message}
+		</div>
+	);
+}
+
 export default Image;

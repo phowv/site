@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { fetchCollection, type Collection } from "../lib/api/collectionApi";
@@ -8,6 +9,7 @@ import Link from "../components/UI/Link/Link";
 import Container from "../components/UI/Container/Container";
 
 const CollectionPage = () => {
+	const { t } = useTranslation();
 	const [searchParams] = useSearchParams();
 
 	const accessSecret = searchParams.get("access_secret");
@@ -58,19 +60,20 @@ const CollectionPage = () => {
 				/>
 			)}
 
-			<Link to="/collections">Back</Link>
-			{status == "loading" && <p>Loading...</p>}
-			{status == "error" && <p>Loading error</p>}
+			<Link to="/collections">{t("common.back")}</Link>
+			{status == "loading" && <p>{t("common.loading")}</p>}
+			{status == "error" && <p>{t("common.loadingError")}</p>}
 			{status == "loaded" && collection && (
 				<>
 					<h1>{collection.title}</h1>
 					{collection.photos.length == 0 ? (
-						<p>Photos list empty</p>
+						<p>{t("photos.empty")}</p>
 					) : (
 						<section
 							style={{
 								margin: "10px",
 								columnCount: localStorage.getItem("feedImageColumnsCount") ?? "5",
+								columnWidth: "140px",
 								columnGap: "5px",
 							}}
 						>

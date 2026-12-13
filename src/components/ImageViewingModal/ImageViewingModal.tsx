@@ -6,6 +6,7 @@ import Button from "../UI/Button/Button";
 import SecureImg from "../UI/SecureImg/SecureImg";
 import cl from "./ImageViewingModal.module.css";
 import { useNavigate } from "react-router-dom";
+import useAuth from "../../lib/hooks/useAuth";
 
 export interface ImageViewingModalProps {
 	photoDesc: Photo;
@@ -17,6 +18,7 @@ export interface ImageViewingModalProps {
 const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalProps) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
+	const { isAuth, isLoading } = useAuth();
 
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -30,11 +32,20 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 				next?.();
 			}
 		};
+
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	});
 
 	const handleLike = () => {
+		if (isLoading) return;
+
+		if (!isAuth) {
+			close();
+			navigate("/login");
+			return;
+		}
+
 		likePhoto(photoDesc.photo_uuid).catch((err: string) =>
 			console.error(`Failed to like photo: ${err}`),
 		);
@@ -78,7 +89,9 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 			<Button onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`)}>
 				{t("photos.openFull")}
 			</Button>
-			<Button onClick={handleLike}>{t("photos.like")}</Button>
+			<Button onClick={handleLike} disabled={isLoading}>
+				{t("photos.like")}
+			</Button>
 		</FormModal>
 	);
 };

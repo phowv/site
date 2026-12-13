@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Input from "../components/UI/Input/Input";
@@ -6,6 +7,7 @@ import AuthForm from "../components/AuthForm/AuthForm";
 import useAuth from "../lib/hooks/useAuth";
 
 const LoginPage = () => {
+	const { t } = useTranslation();
 	const { login } = useAuth();
 	const navigate = useNavigate();
 
@@ -21,13 +23,13 @@ const LoginPage = () => {
 
 	return (
 		<AuthForm
-			title="Login page"
+			title={t("auth.loginTitle")}
 			isLoading={isLoading}
 			setIsLoading={setIsLoading}
 			handler={handleSubmit}
 		>
 			<div>
-				<label>Login</label>
+				<label>{t("auth.loginField")}</label>
 				<Input
 					value={userLogin}
 					onChange={(e) => setuserLogin(e.target.value.trim())}
@@ -37,7 +39,7 @@ const LoginPage = () => {
 			</div>
 
 			<div>
-				<label>Password</label>
+				<label>{t("auth.password")}</label>
 				<Input
 					type="password"
 					value={userPassword}
@@ -48,11 +50,11 @@ const LoginPage = () => {
 			</div>
 
 			<Button disabled={userLogin === "" || userPassword === "" || isLoading} type="submit">
-				Login
+				{t("auth.login")}
 			</Button>
 
 			<p>
-				No account? <Link to="/register">Register</Link>
+				{t("auth.noAccount")} <Link to="/register">{t("auth.register")}</Link>
 			</p>
 		</AuthForm>
 	);

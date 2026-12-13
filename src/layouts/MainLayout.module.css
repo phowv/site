@@ -23,3 +23,27 @@
 	justify-content: center;
 	box-sizing: border-box;
 }
+
+.header__nav_list {
+	flex-wrap: wrap;
+	gap: clamp(0.35rem, 1.5vw, 2rem);
+}
+.header__nav_list > * {
+	min-width: 0;
+}
+.content {
+	min-width: 0;
+	width: 100%;
+}
+@media (max-width: 600px) {
+	.header__nav_list {
+		justify-content: flex-start;
+	}
+	.header__nav_list > p {
+		flex: 1 1 100%;
+	}
+	.header__nav_list > a {
+		align-items: center;
+		min-height: 44px;
+	}
+}

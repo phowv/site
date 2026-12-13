@@ -1,10 +1,10 @@
 .viewingImage {
+	--secure-image-height: 100%;
+	--secure-image-position: absolute;
+	width: min(72vw, 1000px);
+	height: min(62dvh, 750px);
 	max-width: 100%;
-	max-height: 80vh;
-	width: auto;
-	height: auto;
-	object-fit: contain;
-	display: block;
+	margin: 0 auto;
 }
 
 .imageDescription {
@@ -32,6 +32,7 @@
 }
 @media (max-width: 600px) {
 	.viewingImage {
-		max-height: 65dvh;
+		width: min(85vw, 640px);
+		height: min(52dvh, 550px);
 	}
 }

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { translateError } from "../i18n/translateError";
 import { useEffect, useMemo, useState } from "react";
 import { fetchPhotos, toPhotoSize, type Photo } from "../lib/api/photoApi";
 import { useParams } from "react-router-dom";
@@ -18,6 +20,7 @@ import Container from "../components/UI/Container/Container";
 import Input from "../components/UI/Input/Input";
 
 const CollectionEditPage = () => {
+	const { t } = useTranslation();
 	const { user } = useAuth();
 	const { collection_uuid } = useParams();
 
@@ -58,8 +61,8 @@ const CollectionEditPage = () => {
 		const loadPhotos = async () => {
 			setStatusPhotos("loading");
 			try {
-				const photos = await fetchPhotos(user?.login);
-				setPhotosList(photos);
+				const r = await fetchPhotos({ownerLogin: user?.login});
+				setPhotosList(r.photos);
 				setStatusPhotos("loaded");
 			} catch (err) {
 				console.log("Error fetch photos: ", err);
@@ -152,17 +155,19 @@ const CollectionEditPage = () => {
 	return (
 		<Container>
 			<div>
-				<Link to="/collections/my">Back</Link>
-				{error && <p style={{ color: "red" }}>{error}</p>}
+				<Link to="/collections/my">{t("common.back")}</Link>
+				{error && <p style={{ color: "red" }}>{translateError(t, error)}</p>}
 
-				{selectedToDelete.length !== 0 && <Button onClick={handleRemove}>Remove</Button>}
-				{selectedToAdd.length !== 0 && <Button onClick={handleAdd}>Add</Button>}
+				{selectedToDelete.length !== 0 && (
+					<Button onClick={handleRemove}>{t("common.remove")}</Button>
+				)}
+				{selectedToAdd.length !== 0 && <Button onClick={handleAdd}>{t("common.add")}</Button>}
 				{(selectedToDelete.length !== 0 || selectedToAdd.length !== 0) && (
-					<Button onClick={handleClear}>Clear</Button>
+					<Button onClick={handleClear}>{t("common.clear")}</Button>
 				)}
 
 				<label>
-					<p>Link access duration (minutes):</p>
+					<p>{t("access.duration")}</p>
 					<Input
 						value={expiresDuration}
 						onChange={(e) => setExpiresDuration(Number(e.target.value))}
@@ -171,28 +176,31 @@ const CollectionEditPage = () => {
 					/>
 				</label>
 
-				<Button onClick={generateAccessLinkHandler}>Generate access link</Button>
-				<Button onClick={deleteAccessLinkHandler}>Delete access link</Button>
+				<Button onClick={generateAccessLinkHandler}>{t("access.generateLink")}</Button>
+				<Button onClick={deleteAccessLinkHandler}>{t("access.deleteLink")}</Button>
 
 				{accessLink !== "" && (
-					<Button onClick={copyAccessLink}>{copied ? "Copied" : "Copy access link"}</Button>
+					<Button onClick={copyAccessLink}>
+						{copied ? t("access.copied") : t("access.copyLink")}
+					</Button>
 				)}
 			</div>
 
-			{(status === "loading" || statusPhotos === "loading") && <p>Loading...</p>}
-			{status === "error" && <p>Loading error</p>}
+			{(status === "loading" || statusPhotos === "loading") && <p>{t("common.loading")}</p>}
+			{status === "error" && <p>{t("common.loadingError")}</p>}
 
 			{status === "loaded" && collection && (
 				<>
 					<h1>{collection.title}</h1>
 
 					{collection.photos.length === 0 ? (
-						<p>Photos list empty</p>
+						<p>{t("photos.empty")}</p>
 					) : (
 						<section
 							style={{
 								margin: "10px",
 								columnCount: localStorage.getItem("feedImageColumnsCount") ?? "5",
+								columnWidth: "140px",
 								columnGap: "5px",
 							}}
 						>
@@ -226,11 +234,12 @@ const CollectionEditPage = () => {
 						</section>
 					)}
 
-					<h2>Available photos</h2>
+					<h2>{t("collections.availablePhotos")}</h2>
 					<section
 						style={{
 							margin: "10px",
 							columnCount: localStorage.getItem("feedImageColumnsCount") ?? "5",
+							columnWidth: "140px",
 							columnGap: "5px",
 						}}
 					>

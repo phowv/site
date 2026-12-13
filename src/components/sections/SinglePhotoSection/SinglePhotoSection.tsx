@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { fetchPhoto, PhotoSize, type Photo } from "../../../lib/api/photoApi";
-import SecureImg from "../../UI/SecureImg/SecureImg";
+import SecureImg, { PhotoPlaceholder } from "../../UI/SecureImg/SecureImg";
 import cl from "./SinglePhotoSection.module.css";
 import Button from "../../UI/Button/Button";
 
@@ -11,30 +11,43 @@ interface SinglePhotoSection {
 	accessSecret?: string;
 }
 
+type PhotoResult = { key: string; photo: Photo } | { key: string; error: true };
+
 const SinglePhotoSection = ({ photoUuid, accessSecret }: SinglePhotoSection) => {
 	const { t } = useTranslation();
-	if (!photoUuid) {
-		return <Navigate to="/notfound" replace />;
-	}
-
 	const navigate = useNavigate();
-	const [photo, setPhoto] = useState<Photo | undefined>(undefined);
+	const key = JSON.stringify([photoUuid, accessSecret]);
+	const [result, setResult] = useState<PhotoResult | null>(null);
+	const current = result?.key === key ? result : null;
+	const photo = current && "photo" in current ? current.photo : undefined;
+	const failed = current !== null && "error" in current;
 
 	useEffect(() => {
+		if (!photoUuid) return;
+		let active = true;
 		fetchPhoto(photoUuid, accessSecret)
-			.then((p) => setPhoto(p))
+			.then((photo) => {
+				if (active) setResult({ key, photo });
+			})
 			.catch((err) => {
-				console.log("Error fetch photos: ", err);
+				if (active) {
+					console.error("Error fetch photos:", err);
+					setResult({ key, error: true });
+				}
 			});
-	}, [photoUuid, accessSecret]);
+		return () => {
+			active = false;
+		};
+	}, [photoUuid, accessSecret, key]);
+
+	if (!photoUuid) return <Navigate to="/notfound" replace />;
 
 	return (
 		<div className={cl.wrapper}>
 			<Button className={cl.button} onClick={() => navigate(-1)}>
 				{t("common.back")}
 			</Button>
-
-			{photo && (
+			{photo ? (
 				<SecureImg
 					className={cl.image}
 					alt={t("photos.imageAlt")}
@@ -42,9 +55,12 @@ const SinglePhotoSection = ({ photoUuid, accessSecret }: SinglePhotoSection) => 
 					accessKey={photo.access_key}
 					photoSize={PhotoSize.raw}
 				/>
+			) : (
+				<PhotoPlaceholder
+					className={cl.image}
+					message={failed ? t("common.loadingError") : undefined}
+				/>
 			)}
-
-			{photo == undefined && <p>{t("photos.loading")}</p>}
 		</div>
 	);
 };

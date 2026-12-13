@@ -1,5 +1,6 @@
 {
 	"common": {
+		"retry": "Retry",
 		"loading": "Loading...",
 		"loadingError": "Loading error",
 		"closeModal": "Close modal",

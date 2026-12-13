@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Input from "../components/UI/Input/Input";
@@ -6,6 +7,7 @@ import { verifyUser } from "../lib/api/authApi";
 import AuthForm from "../components/AuthForm/AuthForm";
 
 const VerificaticationPage = () => {
+	const { t } = useTranslation();
 	const [code, setCode] = useState("");
 	const navigate = useNavigate();
 	const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -22,13 +24,13 @@ const VerificaticationPage = () => {
 
 	return (
 		<AuthForm
-			title="Verification page"
+			title={t("auth.verificationTitle")}
 			isLoading={isLoading}
 			setIsLoading={setIsLoading}
 			handler={handleSubmit}
 		>
 			<div>
-				<label>Verification code</label>
+				<label>{t("auth.verificationCode")}</label>
 				<Input
 					value={code}
 					onChange={(e) => setCode(e.target.value.trim())}
@@ -38,7 +40,7 @@ const VerificaticationPage = () => {
 			</div>
 
 			<Button disabled={code === "" || isLoading} type="submit">
-				Verify
+				{t("auth.verify")}
 			</Button>
 		</AuthForm>
 	);

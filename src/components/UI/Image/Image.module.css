@@ -20,3 +20,51 @@
 	width: 100%;
 	min-width: 0;
 }
+
+/* Reserve a thumbnail-sized space even before its intrinsic ratio is known. */
+.imageCard img {
+	aspect-ratio: auto 4 / 3;
+	background-color: var(--light-bg);
+}
+
+.skeleton {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	margin: 0 0 5px;
+	border: 2px solid transparent;
+	border-radius: 4px;
+	break-inside: avoid;
+	background: linear-gradient(
+		100deg,
+		color-mix(in srgb, var(--muted) 28%, var(--bg)) 20%,
+		color-mix(in srgb, var(--muted) 12%, var(--bg)) 50%,
+		color-mix(in srgb, var(--muted) 28%, var(--bg)) 80%
+	);
+	background-size: 220% 100%;
+	animation: photo-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeletonError {
+	animation: none;
+	background: var(--light-bg);
+	display: grid;
+	place-items: center;
+	padding: 0.4rem;
+	text-align: center;
+	font-size: 0.8rem;
+}
+
+@keyframes photo-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.skeleton {
+		animation: none;
+	}
+}

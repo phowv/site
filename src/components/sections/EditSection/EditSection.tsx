@@ -5,7 +5,8 @@ import usePhotosList from "../../../lib/hooks/usePhotosList";
 
 const EditSection = () => {
 	const [version, setVersion] = useState(0);
-	const { photosList } = usePhotosList({ version, viewSelfPhotos: true });
+	const list = usePhotosList({ version, viewSelfPhotos: true });
+	const { photosList } = list;
 	const [currentIndex, setCurrentIndex] = useState<number | null>(null);
 
 	const openPhoto = (index: number) => setCurrentIndex(index);
@@ -24,7 +25,7 @@ const EditSection = () => {
 
 	return (
 		<>
-			{currentIndex !== null && (
+			{currentIndex !== null && photosList[currentIndex] && (
 				<ImageEditingModal
 					photoDesc={photosList[currentIndex]}
 					close={closePhoto}
@@ -33,7 +34,7 @@ const EditSection = () => {
 					prev={prevPhoto}
 				/>
 			)}
-			<ImageSection openPhoto={openPhoto} photosList={photosList} />
+			<ImageSection openPhoto={openPhoto} list={list} />
 		</>
 	);
 };

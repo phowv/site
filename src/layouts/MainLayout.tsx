@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { NavLink, Outlet } from "react-router-dom";
 import Header from "../components/Header/Header";
 import cl from "./MainLayout.module.css";
@@ -6,6 +7,7 @@ import Link from "../components/UI/Link/Link";
 import A from "../components/UI/A/A";
 
 export default function MainLayout() {
+	const { t } = useTranslation();
 	const { isAuth, user, logout } = useAuth();
 
 	return (
@@ -13,23 +15,23 @@ export default function MainLayout() {
 			<Header>
 				<nav className={cl.header__nav_list}>
 					<NavLink to="/">
-						<img className={cl.header__home_icon} src="/ico.svg" alt="Home" />
+						<img className={cl.header__home_icon} src="/ico.svg" alt={t("nav.home")} />
 					</NavLink>
-					<Link to="/collections">Collections</Link>
-					<Link to="/settings">Settings</Link>
-					<Link to="/profile">Profile</Link>
-					<Link to="/create">Create</Link>
+					<Link to="/collections">{t("nav.collections")}</Link>
+					<Link to="/settings">{t("nav.settings")}</Link>
+					<Link to="/profile">{t("nav.profile")}</Link>
+					<Link to="/create">{t("nav.create")}</Link>
 					{/* <Link  to="/tags">Tags</Link> */}
 
 					{isAuth ? (
 						<>
-							<p>Hello, {user?.login}</p>
-							<A onClick={logout}>Logout</A>
+							<p>{t("nav.greeting", { login: user?.login ?? "" })}</p>
+							<A onClick={logout}>{t("auth.logout")}</A>
 						</>
 					) : (
 						<>
-							<Link to="/login">Login</Link>
-							<Link to="/register">Register</Link>
+							<Link to="/login">{t("auth.login")}</Link>
+							<Link to="/register">{t("auth.register")}</Link>
 						</>
 					)}
 				</nav>

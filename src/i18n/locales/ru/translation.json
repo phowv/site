@@ -1,5 +1,6 @@
 {
 	"common": {
+		"retry": "Повторить",
 		"loading": "Загрузка...",
 		"loadingError": "Ошибка загрузки",
 		"closeModal": "Закрыть окно",

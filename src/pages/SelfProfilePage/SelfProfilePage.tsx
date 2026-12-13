@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import EditSection from "../../components/sections/EditSection/EditSection";
 import useAuth from "../../lib/hooks/useAuth";
 import cl from "./SelfProfilePage.module.css";
 import Link from "../../components/UI/Link/Link";
 
 const SelfProfilePage = () => {
+	const { t } = useTranslation();
 	const { user } = useAuth();
 
 	return (
@@ -11,9 +13,9 @@ const SelfProfilePage = () => {
 			{user ? (
 				<>
 					<span>
-						<h1>User info</h1>
+						<h1>{t("profile.userInfo")}</h1>
 						<p>
-							Login:{" "}
+							{t("profile.loginLabel")}{" "}
 							<a
 								className={cl.profileLink}
 								href={`${window.location.origin}/profile/${user.login}`}
@@ -21,20 +23,27 @@ const SelfProfilePage = () => {
 								{user.login}
 							</a>
 						</p>
-						<p>Email: {user.email}</p>
-						<p>Description: {user.description}</p>
+						<p>{t("profile.email", { email: user.email })}</p>
+						<p>
+							{t("profile.description", {
+								description:
+									user.description === "not loaded"
+										? t("profile.descriptionNotLoaded")
+										: user.description,
+							})}
+						</p>
 						<Link className={cl.nav_link} to="/collections/my">
-							Collections
+							{t("nav.collections")}
 						</Link>
 					</span>
 
 					<span>
-						<h2>Your photos</h2>
+						<h2>{t("profile.yourPhotos")}</h2>
 						<EditSection />
 					</span>
 				</>
 			) : (
-				<p>Empty user</p>
+				<p>{t("profile.empty")}</p>
 			)}
 		</div>
 	);
