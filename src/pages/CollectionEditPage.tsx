@@ -61,7 +61,7 @@ const CollectionEditPage = () => {
 		const loadPhotos = async () => {
 			setStatusPhotos("loading");
 			try {
-				const r = await fetchPhotos({ownerLogin: user?.login});
+				const r = await fetchPhotos({ ownerLogin: user?.login });
 				setPhotosList(r.photos);
 				setStatusPhotos("loaded");
 			} catch (err) {

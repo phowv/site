@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { PhotoSize, toPhotoSize } from "../../lib/api/photoApi";
 import { PHOTO_PAGE_SIZE, type PhotosListResult } from "../../lib/hooks/usePhotosList";
@@ -10,9 +10,10 @@ import { MasonryGrid, type MasonryGridHandle } from "../MasonryGrid/MasonryGrid"
 interface ImageSectionProps {
 	list: PhotosListResult;
 	openPhoto: (idx: number) => void;
+	sectionRef?: Ref<HTMLElement>;
 }
 
-const ImageSection = ({ list, openPhoto }: ImageSectionProps) => {
+const ImageSection = ({ list, openPhoto, sectionRef }: ImageSectionProps) => {
 	const { t } = useTranslation();
 	const masonryRef = useRef<MasonryGridHandle>(null);
 	const { photosList, status, isLoading, hasMore, total, error, retry, sentinelRef } = list;
@@ -28,7 +29,7 @@ const ImageSection = ({ list, openPhoto }: ImageSectionProps) => {
 
 	return (
 		<>
-			<section aria-busy={isLoading}>
+			<section ref={sectionRef} aria-busy={isLoading}>
 				<MasonryGrid ref={masonryRef} gap={4} columns={columns}>
 					{photosList.map((photo, idx) => (
 						<div key={photo.photo_uuid}>
@@ -36,6 +37,7 @@ const ImageSection = ({ list, openPhoto }: ImageSectionProps) => {
 								<SecureImage
 									open={() => openPhoto(idx)}
 									photoUuid={photo.photo_uuid}
+									position={idx}
 									photoSize={requirePhotoSize}
 									accessKey={photo.access_key}
 									onLoad={() => masonryRef.current?.reflow()}

@@ -18,7 +18,7 @@ import SecureImg from "../UI/SecureImg/SecureImg";
 import { AccessModifier } from "../../lib/api/types/accessModifier";
 import type { ImageViewingModalProps } from "../ImageViewingModal/ImageViewingModal";
 
-interface ImageEditingModalProps extends ImageViewingModalProps {
+interface ImageEditingModalProps extends Omit<ImageViewingModalProps, "view"> {
 	onChangePhoto: () => void;
 }
 

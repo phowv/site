@@ -1,21 +1,41 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { fetchPhoto, PhotoSize, type Photo } from "../../../lib/api/photoApi";
 import SecureImg, { PhotoPlaceholder } from "../../UI/SecureImg/SecureImg";
 import cl from "./SinglePhotoSection.module.css";
+import { useAnalytics } from "../../../analytics/react/useAnalythics";
+import { InformationSource, type PhotoView } from "../../../analytics/types";
 import Button from "../../UI/Button/Button";
 
 interface SinglePhotoSection {
 	photoUuid: string;
 	accessSecret?: string;
+	view?: PhotoView;
 }
 
 type PhotoResult = { key: string; photo: Photo } | { key: string; error: true };
 
-const SinglePhotoSection = ({ photoUuid, accessSecret }: SinglePhotoSection) => {
+const SinglePhotoSection = ({ photoUuid, accessSecret, view }: SinglePhotoSection) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
+	const analytics = useAnalytics();
+	const [photoView] = useState<PhotoView>(
+		() => view ?? {
+			photo_id: photoUuid,
+			source: InformationSource.direct,
+			impression_id: crypto.randomUUID(),
+			view_id: crypto.randomUUID(),
+		},
+	);
+	const originalOpened = useRef(false);
+
+	const trackOriginalOpen = () => {
+		if (originalOpened.current) return;
+
+		originalOpened.current = true;
+		analytics.track("photo_original_open", photoView);
+	};
 	const key = JSON.stringify([photoUuid, accessSecret]);
 	const [result, setResult] = useState<PhotoResult | null>(null);
 	const current = result?.key === key ? result : null;
@@ -54,6 +74,7 @@ const SinglePhotoSection = ({ photoUuid, accessSecret }: SinglePhotoSection) => 
 					photoUuid={photo.photo_uuid}
 					accessKey={photo.access_key}
 					photoSize={PhotoSize.raw}
+					onLoad={trackOriginalOpen}
 				/>
 			) : (
 				<PhotoPlaceholder

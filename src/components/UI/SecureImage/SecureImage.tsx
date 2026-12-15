@@ -10,6 +10,7 @@ interface SecureImageProps {
 	accessKey: string;
 	open: () => void;
 	onLoad?: () => void;
+	position?: number;
 	containerStyle?: React.CSSProperties;
 }
 
@@ -19,6 +20,7 @@ const SecureImage = ({
 	accessKey,
 	open,
 	onLoad,
+	position,
 	containerStyle,
 }: SecureImageProps) => {
 	const { t } = useTranslation();
@@ -34,6 +36,8 @@ const SecureImage = ({
 		<Image
 			open={open}
 			src={url}
+			data-photo-id={photoUuid}
+			data-position={position}
 			alt={t("photos.photoAlt")}
 			onLoad={onLoad}
 			onError={() => setFailedUrl(url)}

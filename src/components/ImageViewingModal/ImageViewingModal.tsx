@@ -5,17 +5,19 @@ import FormModal from "../FormModal/FormModal";
 import Button from "../UI/Button/Button";
 import SecureImg from "../UI/SecureImg/SecureImg";
 import cl from "./ImageViewingModal.module.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import type { PhotoView } from "../../analytics/types";
 import useAuth from "../../lib/hooks/useAuth";
 
 export interface ImageViewingModalProps {
 	photoDesc: Photo;
+	view: PhotoView;
 	close: () => void;
 	next?: () => void;
 	prev?: () => void;
 }
 
-const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalProps) => {
+const ImageViewingModal = ({ photoDesc, view, close, next, prev }: ImageViewingModalProps) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const { isAuth, isLoading } = useAuth();
@@ -60,9 +62,9 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 				</p>
 				<p>
 					{t("photos.owner")}{" "}
-					<a href={`${window.location.origin}/profile/${photoDesc.owner_login}`}>
+					<Link to={`/profile/${encodeURIComponent(photoDesc.owner_login)}`}>
 						{photoDesc.owner_login}
-					</a>
+					</Link>
 				</p>
 			</div>
 			<p>{photoDesc.description}</p>
@@ -86,7 +88,9 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 				photoSize={PhotoSize.medium}
 			/>
 			<Button onClick={close}>{t("common.doneLower")}</Button>
-			<Button onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`)}>
+			<Button
+				onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`, { state: { photoView: view } })}
+			>
 				{t("photos.openFull")}
 			</Button>
 			<Button onClick={handleLike} disabled={isLoading}>

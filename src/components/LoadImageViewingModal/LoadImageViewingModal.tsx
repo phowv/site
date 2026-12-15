@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import type { SmallPhotoInfo } from "../../lib/api/collectionApi";
@@ -66,9 +67,9 @@ const LoadImageViewingModal = ({ photoDesc, close, next, prev }: LoadImageViewin
 						<h1>{photo.title}</h1>
 						<p>
 							{t("photos.owner")}{" "}
-							<a href={`${window.location.origin}/profile/${photo.owner_login}`}>
+							<Link to={`/profile/${encodeURIComponent(photo.owner_login)}`}>
 								{photo.owner_login}
-							</a>
+							</Link>
 						</p>
 					</div>
 					<p>{photo.description}</p>
