@@ -1,5 +1,10 @@
 .collectionPreview {
 	border: 2px solid gray;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: inherit;
 	position: relative;
 	overflow: hidden;
 	line-height: 0;
@@ -17,6 +22,7 @@
 
 .descriptionContainer {
 	position: absolute;
+	z-index: 1;
 	bottom: 0;
 	left: 0;
 	right: 0;
@@ -52,4 +58,17 @@
 	background: none;
 	width: 100%;
 	margin: 8px;
+}
+
+.collectionPreview {
+	width: 100%;
+	min-width: 0;
+	break-inside: avoid;
+	margin-bottom: 4px;
+}
+.title {
+	font-size: clamp(0.9rem, 2vw, 1.5rem);
+}
+.noPreview .descriptionContainer {
+	margin: 0;
 }

@@ -1,83 +1,71 @@
-import { useEffect, useRef, useState } from "react";
-import {
-	fetchPhotos,
-	fetchSelfPhotos,
-	PhotoSize,
-	toPhotoSize,
-	type Photo,
-} from "../../lib/api/photoApi";
+import { useRef, type Ref } from "react";
+import { useTranslation } from "react-i18next";
+import { PhotoSize, toPhotoSize } from "../../lib/api/photoApi";
+import { PHOTO_PAGE_SIZE, type PhotosListResult } from "../../lib/hooks/usePhotosList";
 import SecureImage from "../UI/SecureImage/SecureImage";
+import { PhotoSkeleton } from "../UI/Image/Image";
+import Button from "../UI/Button/Button";
 import { MasonryGrid, type MasonryGridHandle } from "../MasonryGrid/MasonryGrid";
 
 interface ImageSectionProps {
-	photosList: Array<Photo>;
-	setPhotosList: (a: Array<Photo>) => void;
+	list: PhotosListResult;
 	openPhoto: (idx: number) => void;
-	owner_login?: string;
-	viewSelfPhotos?: boolean;
-	version?: number;
+	sectionRef?: Ref<HTMLElement>;
 }
 
-const ImageSection = (props: ImageSectionProps) => {
-	const [status, setStatus] = useState("empty");
-
+const ImageSection = ({ list, openPhoto, sectionRef }: ImageSectionProps) => {
+	const { t } = useTranslation();
 	const masonryRef = useRef<MasonryGridHandle>(null);
-
+	const { photosList, status, isLoading, hasMore, total, error, retry, sentinelRef } = list;
 	const requirePhotoSize = toPhotoSize(
 		localStorage.getItem("feedImageRequireSize") ?? PhotoSize.small,
 	);
-
-	const onLoadImage = () => {
-		masonryRef.current?.reflow();
-	};
-
-	useEffect(() => {
-		setStatus("loading");
-		let loadingPhotos: Promise<Array<Photo>>;
-
-		if (props.viewSelfPhotos) {
-			loadingPhotos = fetchSelfPhotos();
-		} else {
-			loadingPhotos = fetchPhotos(props.owner_login);
-		}
-
-		loadingPhotos
-			.then((photos) => {
-				props.setPhotosList(photos);
-				setStatus("loaded");
-			})
-			.catch((err) => {
-				console.log("Error fetch photos: ", err);
-				setStatus("error");
-			});
-	}, [props.version]);
+	const columns = Number(localStorage.getItem("feedImageColumnsCount") ?? "5");
+	const skeletonCount = isLoading
+		? status === "loading"
+			? PHOTO_PAGE_SIZE
+			: Math.min(PHOTO_PAGE_SIZE, Math.max(0, total - photosList.length))
+		: 0;
 
 	return (
 		<>
-			{status == "loading" && <p>Loading...</p>}
-			{status == "error" && <p>Loading error</p>}
-			{status == "loaded" && props.photosList.length == 0 ? (
-				<p>Photos list empty</p>
-			) : (
-				<MasonryGrid
-					ref={masonryRef}
-					gap={4}
-					columns={Number(localStorage.getItem("feedImageColumnsCount") ?? "5")}
-				>
-					{props.photosList.map((photoDesc, idx) => {
-						return (
-							<SecureImage
-								key={photoDesc.photo_uuid}
-								open={() => props.openPhoto(idx)}
-								photoUuid={photoDesc.photo_uuid}
-								photoSize={requirePhotoSize}
-								accessKey={photoDesc.access_key}
-								onLoad={onLoadImage}
-							/>
-						);
-					})}
+			<section ref={sectionRef} aria-busy={isLoading}>
+				<MasonryGrid ref={masonryRef} gap={4} columns={columns}>
+					{photosList.map((photo, idx) => (
+						<div key={photo.photo_uuid}>
+							<div style={{ display: "flow-root" }}>
+								<SecureImage
+									open={() => openPhoto(idx)}
+									photoUuid={photo.photo_uuid}
+									position={idx}
+									photoSize={requirePhotoSize}
+									accessKey={photo.access_key}
+									onLoad={() => masonryRef.current?.reflow()}
+								/>
+							</div>
+						</div>
+					))}
+					{Array.from({ length: skeletonCount }, (_, index) => (
+						<div key={`skeleton-${index}`} aria-hidden="true">
+							<div style={{ display: "flow-root" }}>
+								<PhotoSkeleton />
+							</div>
+						</div>
+					))}
 				</MasonryGrid>
+			</section>
+			{error && (
+				<div role="alert">
+					<p>{t("common.loadingError")}</p>
+					<Button type="button" onClick={retry} disabled={isLoading}>
+						{t("common.retry")}
+					</Button>
+				</div>
 			)}
+			{!isLoading && !error && status === "loaded" && photosList.length === 0 && (
+				<p>{t("photos.empty")}</p>
+			)}
+			{hasMore && !error && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
 		</>
 	);
 };

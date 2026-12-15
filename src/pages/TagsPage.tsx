@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { fetchTags, uploadTag, type Tag, type UploadingTagMetadata } from "../lib/api/photoApi";
 import TagsList from "../components/TagsList/TagsList";
 import TagInput from "../components/UI/TagInput/TagInput";
 
 const TagsPage = () => {
+	const { t } = useTranslation();
 	const [status, setStatus] = useState("empty");
 	const [tagsList, setTagsList] = useState<Tag[]>([]);
 
@@ -35,8 +37,8 @@ const TagsPage = () => {
 
 	return (
 		<section>
-			{status == "loading" && <p>Loading tags...</p>}
-			{status == "error" && <p>Failed to load tags</p>}
+			{status == "loading" && <p>{t("tags.loading")}</p>}
+			{status == "error" && <p>{t("tags.loadingError")}</p>}
 			{status == "loaded" && (
 				<>
 					<TagInput upload={handleUpload} />

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Input from "../components/UI/Input/Input";
@@ -6,6 +7,7 @@ import AuthForm from "../components/AuthForm/AuthForm";
 import useAuth from "../lib/hooks/useAuth";
 
 const RegisterPage = () => {
+	const { t } = useTranslation();
 	const { register } = useAuth();
 	const navigate = useNavigate();
 
@@ -29,18 +31,18 @@ const RegisterPage = () => {
 
 	return (
 		<AuthForm
-			title="Register page"
+			title={t("auth.registerTitle")}
 			isLoading={isLoading}
 			setIsLoading={setIsLoading}
 			handler={handleSubmit}
 		>
 			<div>
-				<label>Login</label>
+				<label>{t("auth.loginField")}</label>
 				<Input value={userLogin} onChange={(e) => setuserLogin(e.target.value.trim())} required />
 			</div>
 
 			<div>
-				<label>Password</label>
+				<label>{t("auth.password")}</label>
 				<Input
 					type="password"
 					value={userPassword}
@@ -51,7 +53,7 @@ const RegisterPage = () => {
 			</div>
 
 			<div>
-				<label>Email</label>
+				<label>{t("auth.email")}</label>
 				<Input
 					type="email"
 					value={userEmail}
@@ -62,7 +64,7 @@ const RegisterPage = () => {
 			</div>
 
 			<div>
-				<label>Description (optional)</label>
+				<label>{t("auth.optionalDescription")}</label>
 				<Input
 					value={userDescription}
 					onChange={(e) => setUserDescription(e.target.value)}
@@ -74,7 +76,7 @@ const RegisterPage = () => {
 				disabled={userLogin === "" || userEmail === "" || userPassword === "" || isLoading}
 				type="submit"
 			>
-				Register
+				{t("auth.register")}
 			</Button>
 		</AuthForm>
 	);

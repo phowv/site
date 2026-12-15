@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useMemo, useState } from "react";
 import { fetchTags, type PhotoTagMetadata } from "../../../lib/api/photoApi";
 import cl from "./TagSelector.module.css";
 import Input from "../Input/Input";
+import Status, { LoadingStatus } from "../Status/Status";
 
 interface TagSelectorProps {
 	tags: string[];
@@ -10,7 +12,8 @@ interface TagSelectorProps {
 }
 
 const TagSelector = ({ tags, setTags, label }: TagSelectorProps) => {
-	const [status, setStatus] = useState("empty");
+	const { t } = useTranslation();
+	const [status, setStatus] = useState<LoadingStatus>("undefined");
 	const [tagsList, setTagsList] = useState<PhotoTagMetadata[]>([]);
 	const [isFocusTagsList, setIsFocusTagsList] = useState<boolean>(false);
 	const [tagFilter, setTagFilter] = useState<string>("");
@@ -55,9 +58,7 @@ const TagSelector = ({ tags, setTags, label }: TagSelectorProps) => {
 		<div className={cl.tagSelector}>
 			{label && <h2>{label}</h2>}
 
-			{status == "loading" && <p>Loading tags...</p>}
-			{status == "error" && <p>Failed to load tags</p>}
-			{status == "loaded" && (
+			<Status status={status}>
 				<div
 					tabIndex={-1}
 					onBlur={(e) => {
@@ -68,18 +69,18 @@ const TagSelector = ({ tags, setTags, label }: TagSelectorProps) => {
 				>
 					<Input
 						onFocus={() => setIsFocusTagsList(true)}
-						placeholder="Tag name..."
+						placeholder={t("tags.namePlaceholder")}
 						value={tagFilter}
 						onChange={(e) => setTagFilter(e.target.value)}
 					/>
 
-					{isFocusTagsList && <h4>Available tags:</h4>}
+					{isFocusTagsList && <h4>{t("tags.available")}</h4>}
 
 					<div className={cl.tagsList}>
 						{isFocusTagsList && (
 							<>
 								{availableTagsList?.length == 0 ? (
-									<p>Available tags list is empty</p>
+									<p>{t("tags.availableEmpty")}</p>
 								) : (
 									<>{availableTagsList}</>
 								)}
@@ -90,10 +91,10 @@ const TagSelector = ({ tags, setTags, label }: TagSelectorProps) => {
 					{isFocusTagsList && <hr />}
 
 					{tags.length == 0 ? (
-						<p>Selected tags list is empty</p>
+						<p>{t("tags.selectedEmpty")}</p>
 					) : (
 						<>
-							<h4>Selected tags:</h4>
+							<h4>{t("tags.selected")}</h4>
 							<div className={cl.tagsList}>
 								{selectedTagsList.map((tag) => (
 									<p
@@ -110,7 +111,7 @@ const TagSelector = ({ tags, setTags, label }: TagSelectorProps) => {
 						</>
 					)}
 				</div>
-			)}
+			</Status>
 		</div>
 	);
 };

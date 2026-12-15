@@ -1,20 +1,26 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
-import { PhotoSize, type Photo } from "../../lib/api/photoApi";
+import { likePhoto, PhotoSize, type Photo } from "../../lib/api/photoApi";
 import FormModal from "../FormModal/FormModal";
 import Button from "../UI/Button/Button";
 import SecureImg from "../UI/SecureImg/SecureImg";
 import cl from "./ImageViewingModal.module.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import type { PhotoView } from "../../analytics/types";
+import useAuth from "../../lib/hooks/useAuth";
 
 export interface ImageViewingModalProps {
 	photoDesc: Photo;
+	view: PhotoView;
 	close: () => void;
 	next?: () => void;
 	prev?: () => void;
 }
 
-const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalProps) => {
+const ImageViewingModal = ({ photoDesc, view, close, next, prev }: ImageViewingModalProps) => {
+	const { t } = useTranslation();
 	const navigate = useNavigate();
+	const { isAuth, isLoading } = useAuth();
 
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -28,25 +34,44 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 				next?.();
 			}
 		};
+
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	});
+
+	const handleLike = () => {
+		if (isLoading) return;
+
+		if (!isAuth) {
+			close();
+			navigate("/login");
+			return;
+		}
+
+		likePhoto(photoDesc.photo_uuid).catch((err: string) =>
+			console.error(`Failed to like photo: ${err}`),
+		);
+	};
+
 	return (
 		<FormModal visible={true} close={close} next={next} prev={prev}>
 			<div className={cl.imageDescription}>
 				<h1>{photoDesc.title}</h1>
 				<p>
-					Owner:{" "}
-					<a href={`${window.location.origin}/profile/${photoDesc.owner_login}`}>
+					{t("photos.likes")} {photoDesc.likes_count}
+				</p>
+				<p>
+					{t("photos.owner")}{" "}
+					<Link to={`/profile/${encodeURIComponent(photoDesc.owner_login)}`}>
 						{photoDesc.owner_login}
-					</a>
+					</Link>
 				</p>
 			</div>
 			<p>{photoDesc.description}</p>
 
 			{photoDesc.tags.length !== 0 ? (
 				<div className={cl.imageTagsDiv}>
-					<p>Tags:</p>
+					<p>{t("tags.label")}</p>
 					{photoDesc.tags.map((tag) => (
 						<p key={tag.tag_uuid} className={cl.imageTagName}>
 							#{tag.tag_name}
@@ -57,13 +82,20 @@ const ImageViewingModal = ({ photoDesc, close, next, prev }: ImageViewingModalPr
 
 			<SecureImg
 				className={cl.viewingImage}
-				alt="image"
+				alt={t("photos.imageAlt")}
 				photoUuid={photoDesc.photo_uuid}
 				accessKey={photoDesc.access_key}
 				photoSize={PhotoSize.medium}
 			/>
-			<Button onClick={close}>done</Button>
-			<Button onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`)}>Open full</Button>
+			<Button onClick={close}>{t("common.doneLower")}</Button>
+			<Button
+				onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`, { state: { photoView: view } })}
+			>
+				{t("photos.openFull")}
+			</Button>
+			<Button onClick={handleLike} disabled={isLoading}>
+				{t("photos.like")}
+			</Button>
 		</FormModal>
 	);
 };

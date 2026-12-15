@@ -1,47 +1,64 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ImageViewingModal from "../ImageViewingModal/ImageViewingModal";
 import ImageSection from "./ImageSection";
-import type { Photo } from "../../lib/api/photoApi";
+import usePhotosList from "../../lib/hooks/usePhotosList";
+import { useAnalytics } from "../../analytics/react/useAnalythics";
+import { InformationSource, type PhotoView } from "../../analytics/types";
+import { usePhotoAnalytics } from "../../lib/hooks/usePhotoAnalytics";
 
 interface ViewSectionProps {
 	owner_login?: string;
 }
 
 const ViewSection = ({ owner_login }: ViewSectionProps) => {
-	const [currentIndex, setCurrentIndex] = useState<number | null>(null);
-	const [photosList, setPhotosList] = useState<Array<Photo>>([]);
+	const list = usePhotosList({ ownerLogin: owner_login });
+	const { photosList, connected, status } = list;
+	const [selection, setSelection] = useState<{ index: number; view: PhotoView } | null>(null);
+	const currentIndex = selection?.index ?? null;
+	const analytics = useAnalytics();
+	const openedProfile = useRef<string | null>(null);
+	const photoAnalytics = usePhotoAnalytics(
+		owner_login ? InformationSource.profile : InformationSource.home,
+		selection === null,
+	);
 
-	const openPhoto = (index: number) => setCurrentIndex(index);
-	const closePhoto = () => setCurrentIndex(null);
+	useEffect(() => {
+		if (!owner_login || status !== "loaded" || openedProfile.current === owner_login) return;
+
+		openedProfile.current = owner_login;
+		analytics.track("profile_open", { profile_id: owner_login });
+	}, [analytics, owner_login, status]);
+
+	const openPhoto = (index: number) => {
+		const photo = photosList[index];
+		if (!photo || index === currentIndex) return;
+
+		setSelection({ index, view: photoAnalytics.openPhoto(photo.photo_uuid, index) });
+	};
+	const closePhoto = () => setSelection(null);
 	const nextPhoto = () => {
-		if (currentIndex === null) return;
-
-		setCurrentIndex((prev) => (prev === null ? null : (prev + 1) % photosList.length));
+		if (currentIndex === null || !photosList.length) return;
+		openPhoto((currentIndex + 1) % photosList.length);
 	};
 	const prevPhoto = () => {
-		if (currentIndex === null) return;
-		setCurrentIndex((prev) =>
-			prev === null ? null : (prev - 1 + photosList.length) % photosList.length,
-		);
+		if (currentIndex === null || !photosList.length) return;
+		openPhoto((currentIndex - 1 + photosList.length) % photosList.length);
 	};
 
 	return (
-		<>
-			{currentIndex !== null && (
+		<section>
+			<p>{connected ? "Online" : "Offline"}</p>
+			{selection && photosList[selection.index] && (
 				<ImageViewingModal
-					photoDesc={photosList[currentIndex]}
+					photoDesc={photosList[selection.index]}
+					view={selection.view}
 					close={closePhoto}
 					next={nextPhoto}
 					prev={prevPhoto}
 				/>
 			)}
-			<ImageSection
-				photosList={photosList}
-				setPhotosList={setPhotosList}
-				openPhoto={openPhoto}
-				owner_login={owner_login}
-			/>
-		</>
+			<ImageSection list={list} openPhoto={openPhoto} sectionRef={photoAnalytics.sectionRef} />
+		</section>
 	);
 };
 

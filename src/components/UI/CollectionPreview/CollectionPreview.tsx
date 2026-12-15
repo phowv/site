@@ -14,7 +14,11 @@ interface CollectionPreviewProps {
 
 const CollectionPreview = ({ collection, open, previewPhoto }: CollectionPreviewProps) => {
 	return (
-		<div className={`${cl.collectionPreview} ${!previewPhoto ? cl.noPreview : ""}`} onClick={open}>
+		<button
+			type="button"
+			className={`${cl.collectionPreview} ${!previewPhoto ? cl.noPreview : ""}`}
+			onClick={open}
+		>
 			<div className={cl.descriptionContainer}>
 				<h2 className={cl.title}>{collection.title}</h2>
 			</div>
@@ -28,7 +32,7 @@ const CollectionPreview = ({ collection, open, previewPhoto }: CollectionPreview
 					/>
 				</>
 			)}
-		</div>
+		</button>
 	);
 };
 

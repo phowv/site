@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 const NotFoundPage = () => {
-	return <h1>Page not found</h1>;
+	const { t } = useTranslation();
+	return <h1>{t("common.notFound")}</h1>;
 };
 
 export default NotFoundPage;

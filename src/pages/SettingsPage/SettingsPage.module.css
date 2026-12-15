@@ -16,3 +16,32 @@
 	height: 2rem;
 	font-size: 1.5rem;
 }
+
+.container {
+	gap: 1rem;
+}
+.settings_line {
+	flex-wrap: wrap;
+}
+.settings_line > p {
+	font-size: clamp(1rem, 2.5vw, 2rem);
+}
+.settings_droplist {
+	height: auto;
+	min-height: 2rem;
+	font-size: clamp(1rem, 2vw, 1.5rem);
+}
+@media (max-width: 600px) {
+	.settings_line {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.5rem;
+	}
+	.settings_droplist {
+		min-height: 44px;
+	}
+	.settings_line input {
+		width: 100%;
+		min-height: 44px;
+	}
+}

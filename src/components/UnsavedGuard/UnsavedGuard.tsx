@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useBlocker } from "react-router-dom";
 import FormModal from "../FormModal/FormModal";
 import Button from "../UI/Button/Button";
@@ -9,6 +10,7 @@ interface UnsavedGuardProps {
 }
 
 const UnsavedGuard = ({ when, message }: UnsavedGuardProps) => {
+	const { t } = useTranslation();
 	useUnloadGuard(when);
 	const blocker = useBlocker(when);
 
@@ -16,9 +18,9 @@ const UnsavedGuard = ({ when, message }: UnsavedGuardProps) => {
 
 	return (
 		<FormModal visible={true} close={blocker.reset}>
-			<p>{message ?? "You have unsaved changes. Leave without saving?"}</p>
-			<Button onClick={blocker.reset}>Stay</Button>
-			<Button onClick={blocker.proceed}>Leave</Button>
+			<p>{message ?? t("common.unsavedChanges")}</p>
+			<Button onClick={blocker.reset}>{t("common.stay")}</Button>
+			<Button onClick={blocker.proceed}>{t("common.leave")}</Button>
 		</FormModal>
 	);
 };

@@ -1,8 +1,5 @@
 import { createContext } from "react";
-import {
-	type LoginRequest,
-	type RegisterRequest,
-} from "../api/authApi";
+import { type LoginRequest, type RegisterRequest } from "../api/authApi";
 
 export interface User {
 	login: string;

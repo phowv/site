@@ -13,6 +13,7 @@ export type MasonryGridHandle = {
 export const MasonryGrid = forwardRef<MasonryGridHandle, MasonryProps>(
 	({ columns, gap = 8, children, ...props }, ref) => {
 		const gridRef = useRef<HTMLDivElement>(null);
+		const columnLimit = Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 5;
 
 		const reflow = () => {
 			const grid = gridRef.current;
@@ -43,6 +44,10 @@ export const MasonryGrid = forwardRef<MasonryGridHandle, MasonryProps>(
 				reflow();
 			});
 			observer.observe(grid);
+			Array.from(grid.children).forEach((item) => {
+				if (item.firstElementChild) observer.observe(item.firstElementChild);
+			});
+			reflow();
 			return () => observer.disconnect();
 		}, [children, columns, gap]);
 
@@ -51,7 +56,7 @@ export const MasonryGrid = forwardRef<MasonryGridHandle, MasonryProps>(
 				ref={gridRef}
 				style={{
 					display: "grid",
-					gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+					gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, max(140px, calc((100% - ${(columnLimit - 1) * gap}px) / ${columnLimit}))), 1fr))`,
 					gridAutoRows: "10px",
 					gap: `${gap}px`,
 				}}

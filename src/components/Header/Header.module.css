@@ -19,3 +19,19 @@
 	transform: translateX(10%);
 	display: block;
 }
+
+.header {
+	max-height: none;
+	z-index: 20;
+}
+.header__container {
+	width: min(100%, 1200px);
+	transform: none;
+	margin-inline: auto;
+}
+@media (max-width: 600px) {
+	.header {
+		padding: 0.5rem;
+		position: relative;
+	}
+}

@@ -61,11 +61,16 @@ export async function fetchSelfCollections(): Promise<Array<SimpleCollection>> {
 	}
 }
 
-export async function fetchCollection(collection_uuid: string, access_secret?: string): Promise<Collection> {
+export async function fetchCollection(
+	collection_uuid: string,
+	access_secret?: string,
+): Promise<Collection> {
 	try {
-		return (await api.get(`/collection/${collection_uuid}`, {
-			params: access_secret ? { collection_access_secret: access_secret } : undefined,
-		})).data;
+		return (
+			await api.get(`/collection/${collection_uuid}`, {
+				params: access_secret ? { collection_access_secret: access_secret } : undefined,
+			})
+		).data;
 	} catch (error: any) {
 		const errorText = error.response?.data ?? error.message ?? "<unknown error>";
 

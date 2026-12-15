@@ -5,3 +5,21 @@
 	display: grid;
 	margin-top: 3rem;
 }
+
+.container {
+	width: min(50%, 640px);
+	transform: none;
+	margin: 3rem auto 1rem;
+	padding-inline: 1rem;
+	grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+	.container {
+		width: min(100%, 540px);
+	}
+}
+@media (max-width: 600px) {
+	.container {
+		margin-top: 1.5rem;
+	}
+}

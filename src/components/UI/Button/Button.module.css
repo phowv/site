@@ -25,3 +25,11 @@
 .button.active {
 	background-color: var(--light-bg);
 }
+
+@media (max-width: 600px) {
+	.button {
+		padding: 0.65rem 0.9rem;
+		margin: 0.25rem;
+		min-height: 44px;
+	}
+}

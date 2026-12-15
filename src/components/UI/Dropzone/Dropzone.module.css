@@ -1,6 +1,10 @@
 .dropzone {
 	border: 2px dashed var(--accent);
 	padding: 1rem;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	width: 100%;
 	cursor: pointer;
 	text-align: center;
 	align-items: center;

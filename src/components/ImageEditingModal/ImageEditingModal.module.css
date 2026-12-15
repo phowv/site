@@ -1,10 +1,9 @@
 .viewingImage {
+	--secure-image-height: 100%;
+	--secure-image-position: absolute;
+	width: min(42vw, 680px);
+	height: min(65dvh, 680px);
 	max-width: 100%;
-	max-height: 80vh;
-	width: auto;
-	height: auto;
-	object-fit: contain;
-	display: block;
 }
 
 .viewingModal {
@@ -49,4 +48,39 @@
 .error {
 	color: var(--warning);
 	align-self: center;
+}
+
+.viewingContainer > * {
+	min-width: 0;
+}
+.viewingImage {
+	max-width: 45vw;
+	align-self: flex-start;
+}
+.options {
+	min-width: 0;
+	grid-template-columns: minmax(0, 1fr);
+}
+.options_text {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+	.viewingContainer {
+		flex-direction: column;
+		max-width: 100%;
+		width: min(85vw, 640px);
+	}
+	.viewingImage {
+		max-width: 100%;
+		height: min(45dvh, 500px);
+		width: 100%;
+		align-self: center;
+	}
+	.options_text {
+		font-size: 1rem;
+	}
+}
+
+.line {
+	flex-wrap: wrap;
 }

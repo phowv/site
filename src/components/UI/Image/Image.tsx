@@ -9,10 +9,21 @@ export interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 const Image = ({ src, open, containerStyle, ...props }: ImageProps) => {
 	return (
-		<div className={cl.imageCard} onClick={open} style={containerStyle}>
+		<button type="button" className={cl.imageCard} onClick={open} style={containerStyle}>
 			<img src={src} {...props} />
-		</div>
+		</button>
 	);
 };
+
+export function PhotoSkeleton({ message }: { message?: string }) {
+	return (
+		<div
+			className={`${cl.skeleton} ${message ? cl.skeletonError : ""}`}
+			aria-hidden={message ? undefined : true}
+		>
+			{message}
+		</div>
+	);
+}
 
 export default Image;

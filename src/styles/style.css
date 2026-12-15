@@ -68,3 +68,48 @@ textarea:hover {
 	width: 100%;
 	margin-bottom: 1rem;
 }
+
+/* Responsive foundations */
+img,
+video,
+canvas,
+svg {
+	max-width: 100%;
+}
+input,
+select,
+textarea,
+button {
+	max-width: 100%;
+}
+main,
+section,
+form,
+label {
+	min-width: 0;
+}
+body {
+	overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+	:root {
+		--default-space: 1rem;
+	}
+}
+@media (max-width: 600px) {
+	:root {
+		--default-space: 0.75rem;
+		--default-icon-size: 30px;
+	}
+	h1 {
+		font-size: 1.5rem;
+	}
+	h2 {
+		font-size: 1.25rem;
+	}
+	input,
+	select,
+	textarea {
+		font-size: 16px;
+	}
+}

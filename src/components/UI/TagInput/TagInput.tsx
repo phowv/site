@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import cl from "./TagInput.module.css";
 import Input from "../Input/Input";
@@ -9,6 +10,7 @@ interface TagInputProps {
 }
 
 const TagInput = ({ upload }: TagInputProps) => {
+	const { t } = useTranslation();
 	const [tag, setTag] = useState<UploadingTagMetadata>({ tag_name: "" });
 	const [error, setError] = useState<string>("");
 
@@ -22,7 +24,7 @@ const TagInput = ({ upload }: TagInputProps) => {
 
 	const validateAndUpload = async () => {
 		if (tag.tag_name === "") {
-			setError("Tag name must be set");
+			setError("tags.nameRequired");
 			return;
 		}
 
@@ -34,7 +36,7 @@ const TagInput = ({ upload }: TagInputProps) => {
 
 	return (
 		<div className={cl.tagInput}>
-			{error && <p style={{ color: "red" }}>{error}</p>}
+			{error && <p style={{ color: "red" }}>{t(error)}</p>}
 
 			<form
 				onSubmit={(e) => {
@@ -43,18 +45,18 @@ const TagInput = ({ upload }: TagInputProps) => {
 				}}
 			>
 				<Input
-					placeholder="Tag name..."
+					placeholder={t("tags.namePlaceholder")}
 					value={tag.tag_name}
 					onChange={(e) => setTagName(e.target.value)}
 				/>
 
 				<Input
-					placeholder="Tag description (optional)..."
+					placeholder={t("tags.descriptionPlaceholder")}
 					value={tag.tag_description ?? ""}
 					onChange={(e) => setTagDescription(e.target.value)}
 				/>
 
-				<Button>Save</Button>
+				<Button>{t("common.save")}</Button>
 			</form>
 		</div>
 	);

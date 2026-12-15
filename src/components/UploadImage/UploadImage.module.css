@@ -3,6 +3,11 @@
 	width: 200px;
 	box-sizing: border-box;
 	padding: 8px;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
 	cursor: context-menu;
 }
 
@@ -10,4 +15,8 @@
 	display: block;
 	width: 100%;
 	height: auto;
+}
+
+.uploadImage {
+	width: 100%;
 }
