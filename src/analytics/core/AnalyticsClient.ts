@@ -8,11 +8,23 @@ export class AnalyticsClient {
 	private isFlushing = false;
 	private queue: AnalyticsEvent[] = [];
 
+	private enabled = false;
+
+	public setEnabled(enabled: boolean): void {
+		this.enabled = enabled;
+
+		if (!enabled) {
+			this.queue = [];
+		}
+	}
+
 	public getQueueSize(): number {
 		return this.queue.length;
 	}
 
 	public track<K extends keyof AnalyticsEventMap>(type: K, payload: AnalyticsEventMap[K]): void {
+		if (!this.enabled) return;
+
 		this.queue.push({
 			event_id: crypto.randomUUID(),
 			event_type: type,
@@ -23,7 +35,7 @@ export class AnalyticsClient {
 	}
 
 	public async flush(): Promise<void> {
-		if (this.isFlushing || !this.queue.length) {
+		if (!this.enabled || this.isFlushing || !this.queue.length) {
 			return;
 		}
 
