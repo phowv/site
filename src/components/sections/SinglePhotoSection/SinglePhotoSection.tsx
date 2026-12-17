@@ -21,12 +21,13 @@ const SinglePhotoSection = ({ photoUuid, accessSecret, view }: SinglePhotoSectio
 	const navigate = useNavigate();
 	const analytics = useAnalytics();
 	const [photoView] = useState<PhotoView>(
-		() => view ?? {
-			photo_id: photoUuid,
-			source: InformationSource.direct,
-			impression_id: crypto.randomUUID(),
-			view_id: crypto.randomUUID(),
-		},
+		() =>
+			view ?? {
+				photo_id: photoUuid,
+				source: InformationSource.direct,
+				impression_id: crypto.randomUUID(),
+				view_id: crypto.randomUUID(),
+			},
 	);
 	const originalOpened = useRef(false);
 

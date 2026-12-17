@@ -1,33 +1,27 @@
-import { useState, useEffect, useLayoutEffect, type PropsWithChildren } from "react";
+import { useState, useLayoutEffect, type PropsWithChildren } from "react";
 import useAuth from "../../lib/hooks/useAuth";
 import { AnalyticsClient } from "../core/AnalyticsClient";
 import { AnalyticsContext } from "./AnalyticsContext";
 
 export function AnalyticsProvider({ children }: PropsWithChildren) {
-	const { isAuth, isLoading } = useAuth();
 	const [client] = useState(() => new AnalyticsClient());
-
-	const enabled = isAuth && !isLoading;
+	const { isAuth, isLoading, user } = useAuth();
+	const session = isAuth && !isLoading ? (user?.login ?? null) : null;
 
 	useLayoutEffect(() => {
-		client.setEnabled(enabled);
+		client.setSession(session);
 
-		return () => client.setEnabled(false);
-	}, [client, enabled]);
-
-	useEffect(() => {
-		if (!enabled) return;
+		if (!session) return;
 
 		const interval = setInterval(() => {
 			void client.flush();
 		}, 5000);
 
-		return () => clearInterval(interval);
-	}, [client, enabled]);
+		return () => {
+			clearInterval(interval);
+			client.setSession(null);
+		};
+	}, [client, session]);
 
-	return (
-		<AnalyticsContext.Provider value={client}>
-			{children}
-		</AnalyticsContext.Provider>
-	);
+	return <AnalyticsContext.Provider value={client}>{children}</AnalyticsContext.Provider>;
 }

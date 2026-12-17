@@ -4,7 +4,7 @@ export const InformationSource = {
 	home: "home",
 	collection: "collection",
 	profile: "profile",
-  direct: "direct",
+	direct: "direct",
 } as const;
 
 export type InformationSource = (typeof InformationSource)[keyof typeof InformationSource];
