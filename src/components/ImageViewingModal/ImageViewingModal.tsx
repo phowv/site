@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
-import { likePhoto, PhotoSize, type Photo } from "../../lib/api/photoApi";
+import { PhotoSize, type Photo } from "../../lib/api/photoApi";
 import FormModal from "../FormModal/FormModal";
 import Button from "../UI/Button/Button";
 import SecureImg from "../UI/SecureImg/SecureImg";
 import cl from "./ImageViewingModal.module.css";
 import { Link, useNavigate } from "react-router-dom";
 import type { PhotoView } from "../../analytics/types";
-import useAuth from "../../lib/hooks/useAuth";
+import { LikeButton } from "../UI/LikeButton/LikeButton";
 
 export interface ImageViewingModalProps {
 	photoDesc: Photo;
@@ -17,10 +17,11 @@ export interface ImageViewingModalProps {
 	prev?: () => void;
 }
 
-const ImageViewingModal = ({ photoDesc, view, close, next, prev }: ImageViewingModalProps) => {
+const ImageViewingModal = ({ photoDesc, view, close, next, prev  , onLikedChange }: ImageViewingModalProps & {
+	onLikedChange: (photoUuid: string, isLiked: boolean) => void;
+}) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
-	const { isAuth, isLoading } = useAuth();
 
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -38,20 +39,6 @@ const ImageViewingModal = ({ photoDesc, view, close, next, prev }: ImageViewingM
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	});
-
-	const handleLike = () => {
-		if (isLoading) return;
-
-		if (!isAuth) {
-			close();
-			navigate("/login");
-			return;
-		}
-
-		likePhoto(photoDesc.photo_uuid).catch((err: string) =>
-			console.error(`Failed to like photo: ${err}`),
-		);
-	};
 
 	return (
 		<FormModal visible={true} close={close} next={next} prev={prev}>
@@ -93,9 +80,13 @@ const ImageViewingModal = ({ photoDesc, view, close, next, prev }: ImageViewingM
 			>
 				{t("photos.openFull")}
 			</Button>
-			<Button onClick={handleLike} disabled={isLoading}>
-				{t("photos.like")}
-			</Button>
+			<LikeButton
+				view={view}
+				photoUuid={photoDesc.photo_uuid}
+				likesCount={photoDesc.likes_count}
+				isLiked={photoDesc.is_liked}
+				onLikedChange={(isLiked) => onLikedChange(photoDesc.photo_uuid, isLiked)}
+			/>
 		</FormModal>
 	);
 };

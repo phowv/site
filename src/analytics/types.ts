@@ -25,6 +25,10 @@ export type AnalyticsEventMap = {
 
 	photo_click: PhotoView;
 
+	photo_like: PhotoView;
+
+	photo_unlike: PhotoView;
+
 	photo_original_open: PhotoView;
 
 	photo_view_duration: PhotoView & {

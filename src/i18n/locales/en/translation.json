@@ -57,6 +57,8 @@
 		"size": "{{size}} KB",
 		"titleValue": "Title: {{title}}",
 		"like": "Like",
+		"unlike": "Unlike",
+		"loginToLike": "Sign in to like this photo",
 		"likes": "Likes"
 	},
 	"access": {
