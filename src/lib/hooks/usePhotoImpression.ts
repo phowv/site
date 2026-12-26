@@ -56,20 +56,12 @@ export function usePhotoImpressions(
 		const startTimer = (image: HTMLImageElement) => {
 			const key = getKey(image);
 
-			if (
-				tracked.has(key) ||
-				timers.has(image) ||
-				!isEligible(image)
-			) return;
+			if (tracked.has(key) || timers.has(image) || !isEligible(image)) return;
 
 			const timer = setTimeout(() => {
 				timers.delete(image);
 
-				if (
-					!isEligible(image) ||
-					tracked.has(key) ||
-					getKey(image) !== key
-				) return;
+				if (!isEligible(image) || tracked.has(key) || getKey(image) !== key) return;
 
 				tracked.add(key);
 
@@ -89,10 +81,7 @@ export function usePhotoImpressions(
 
 					if (!observed.has(image)) continue;
 
-					if (
-						entry.isIntersecting &&
-						entry.intersectionRatio >= VISIBILITY_THRESHOLD
-					) {
+					if (entry.isIntersecting && entry.intersectionRatio >= VISIBILITY_THRESHOLD) {
 						visible.add(image);
 						startTimer(image);
 					} else {
@@ -109,9 +98,7 @@ export function usePhotoImpressions(
 
 		const syncImages = () => {
 			const images = new Set(
-				section.querySelectorAll<HTMLImageElement>(
-					"img[data-photo-id][data-position]",
-				),
+				section.querySelectorAll<HTMLImageElement>("img[data-photo-id][data-position]"),
 			);
 
 			for (const [image, key] of observed) {
@@ -144,10 +131,7 @@ export function usePhotoImpressions(
 		};
 
 		const handleImageLoad = (event: Event) => {
-			if (
-				event.target instanceof HTMLImageElement &&
-				observed.has(event.target)
-			) {
+			if (event.target instanceof HTMLImageElement && observed.has(event.target)) {
 				startTimer(event.target);
 			}
 		};

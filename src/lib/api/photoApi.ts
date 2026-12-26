@@ -12,6 +12,7 @@ export interface Photo {
 	took_at: number;
 	access_level: AccessModifier;
 	likes_count: number;
+	is_liked: boolean;
 }
 
 export interface Tag {
@@ -209,6 +210,18 @@ export async function likePhoto(photo_uuid: string) {
 		const errorText = error.response?.data.error ?? error.message ?? "<unknown error>";
 
 		console.error(`[api] Error like photo ${errorText}`);
+		throw new Error(errorText);
+	}
+}
+
+export async function unlikePhoto(photo_uuid: string) {
+	try {
+		const response = await api.delete(`/photo/${photo_uuid}/like`);
+		return response.data;
+	} catch (error: any) {
+		const errorText = error.response?.data.error ?? error.message ?? "<unknown error>";
+
+		console.error(`[api] Error unlike photo ${errorText}`);
 		throw new Error(errorText);
 	}
 }

@@ -51,6 +51,7 @@ const ViewSection = ({ owner_login }: ViewSectionProps) => {
 			{selection && photosList[selection.index] && (
 				<ImageViewingModal
 					photoDesc={photosList[selection.index]}
+					onLikedChange={list.updatePhotoLiked}
 					view={selection.view}
 					close={closePhoto}
 					next={nextPhoto}

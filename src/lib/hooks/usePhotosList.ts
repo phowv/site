@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchPhotos, fetchSelfPhotos, type Photo } from "../api/photoApi";
+import useAuth from "./useAuth";
 import { useWebSocket } from "./useWebSoket";
 import type { PhotoLikesUpdatedEvent } from "../api/websoket";
 import type { LoadingStatus } from "../../components/UI/Status/Status";
@@ -23,6 +24,7 @@ export interface PhotosListResult {
 	sentinelRef: (node: HTMLDivElement | null) => void;
 	retry: () => void;
 	reload: () => void;
+	updatePhotoLiked: (photoUuid: string, isLiked: boolean) => void;
 }
 
 const usePhotosList = ({
@@ -30,6 +32,8 @@ const usePhotosList = ({
 	viewSelfPhotos,
 	ownerLogin,
 }: UsePhotosListProps): PhotosListResult => {
+	const { user, isLoading: isAuthLoading } = useAuth();
+	const userLogin = user?.login;
 	const [photosList, setPhotosList] = useState<Array<Photo>>([]);
 	const [status, setStatus] = useState<LoadingStatus>("loading");
 	const [total, setTotal] = useState(0);
@@ -97,12 +101,13 @@ const usePhotosList = ({
 	}, [load]);
 
 	useEffect(() => {
+		if (isAuthLoading) return;
 		reload();
 		return () => {
 			requestId.current++;
 			loading.current = false;
 		};
-	}, [reload, version]);
+	}, [reload, version, userLogin, isAuthLoading]);
 
 	const { connected } = useWebSocket<PhotoLikesUpdatedEvent>((event) => {
 		if (event.type === "photo.likes.updated") {
@@ -137,8 +142,17 @@ const usePhotosList = ({
 		void load(offset.current === 0);
 	}, [load]);
 
+	const updatePhotoLiked = useCallback((photoUuid: string, isLiked: boolean) => {
+		setPhotosList((prev) =>
+			prev.map((photo) =>
+				photo.photo_uuid === photoUuid ? { ...photo, is_liked: isLiked } : photo,
+			),
+		);
+	}, []);
+
 	return {
 		photosList,
+		updatePhotoLiked,
 		status,
 		connected,
 		total,

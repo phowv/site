@@ -58,7 +58,8 @@ const CollectionView = () => {
 			status !== "loaded" ||
 			!collection ||
 			openedCollection.current === collection.collection_uuid
-		) return;
+		)
+			return;
 
 		openedCollection.current = collection.collection_uuid;
 		analytics.track("collection_open", { collection_id: collection.collection_uuid });

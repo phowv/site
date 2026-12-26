@@ -1,3 +1,4 @@
+import axios from "axios";
 import { sendAnalyticsEvents } from "../../lib/api/analyticsApi";
 import { ANALYTICS_SCHEMA_VERSION, type AnalyticsEvent, type AnalyticsEventMap } from "../types";
 
@@ -5,25 +6,32 @@ export class AnalyticsClient {
 	private readonly maxRetries = 3;
 	private readonly retryDelay = 1000;
 
+	private session: string | null = null;
+	private sessionVersion = 0;
 	private isFlushing = false;
-	private queue: AnalyticsEvent[] = [];
 
-	private enabled = false;
-
-	public setEnabled(enabled: boolean): void {
-		this.enabled = enabled;
-
-		if (!enabled) {
-			this.queue = [];
-		}
+	public setSession(session: string | null): void {
+		if (this.session === session) return;
+		this.session = session;
+		this.sessionVersion++;
+		this.queue = [];
 	}
+
+	private isSessionActive(version = this.sessionVersion): boolean {
+		return (
+			this.session !== null &&
+			version === this.sessionVersion &&
+			Boolean(localStorage.getItem("access_token"))
+		);
+	}
+	private queue: AnalyticsEvent[] = [];
 
 	public getQueueSize(): number {
 		return this.queue.length;
 	}
 
 	public track<K extends keyof AnalyticsEventMap>(type: K, payload: AnalyticsEventMap[K]): void {
-		if (!this.enabled) return;
+		if (!this.isSessionActive()) return;
 
 		this.queue.push({
 			event_id: crypto.randomUUID(),
@@ -35,20 +43,34 @@ export class AnalyticsClient {
 	}
 
 	public async flush(): Promise<void> {
-		if (!this.enabled || this.isFlushing || !this.queue.length) {
+		if (!this.isSessionActive() || this.isFlushing || !this.queue.length) {
 			return;
 		}
 
 		this.isFlushing = true;
 
+		const version = this.sessionVersion;
 		const sendingEvents = this.queue.splice(0);
 
 		try {
 			for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
+				if (!this.isSessionActive(version)) return;
+
 				try {
 					await sendAnalyticsEvents(sendingEvents);
 					return;
 				} catch (error) {
+					if (!this.isSessionActive(version)) return;
+
+					if (axios.isAxiosError(error)) {
+						const status = error.response?.status;
+						if (status === 401 || status === 403) return;
+						if (status === 429) {
+							this.queue.unshift(...sendingEvents);
+							return;
+						}
+					}
+
 					if (attempt === this.maxRetries) {
 						this.queue.unshift(...sendingEvents);
 

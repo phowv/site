@@ -2,11 +2,11 @@ import { useContext } from "react";
 import { AnalyticsContext } from "./AnalyticsContext";
 
 export function useAnalytics() {
-  const client = useContext(AnalyticsContext);
+	const client = useContext(AnalyticsContext);
 
-  if (!client) {
-    throw new Error("AnalyticsProvider is missing");
-  }
+	if (!client) {
+		throw new Error("AnalyticsProvider is missing");
+	}
 
-  return client;
+	return client;
 }

@@ -1,0 +1,46 @@
+.like_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border: none;
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	transition:
+		background-color 150ms,
+		color 150ms;
+}
+
+.like_button:not(:disabled):hover {
+	background-color: rgba(128, 128, 128, 0.12);
+}
+
+.like_button svg {
+	fill: transparent;
+	transition:
+		fill 150ms,
+		stroke 150ms,
+		transform 150ms;
+}
+
+.like_button.liked svg {
+	fill: #ef4444;
+	stroke: #ef4444;
+}
+
+.like_button:not(:disabled):active svg {
+	transform: scale(0.85);
+}
+
+.like_button:disabled {
+	cursor: default;
+}
+
+.like_button[aria-busy="true"] {
+	opacity: 0.6;
+	cursor: wait;
+}
