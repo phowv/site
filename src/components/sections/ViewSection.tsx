@@ -23,6 +23,22 @@ const ViewSection = ({ owner_login }: ViewSectionProps) => {
 	);
 
 	useEffect(() => {
+		if (owner_login || status !== "loaded") return;
+		const savedScroll = sessionStorage.getItem("home-feed-scroll");
+		if (savedScroll === null) return;
+
+		const target = Number(savedScroll);
+		const frame = requestAnimationFrame(() => {
+			window.scrollTo(0, target);
+			if (document.documentElement.scrollHeight - window.innerHeight >= target - 1) {
+				sessionStorage.removeItem("home-feed-scroll");
+			}
+		});
+
+		return () => cancelAnimationFrame(frame);
+	}, [owner_login, status, photosList.length]);
+
+	useEffect(() => {
 		if (!owner_login || status !== "loaded" || openedProfile.current === owner_login) return;
 
 		openedProfile.current = owner_login;
