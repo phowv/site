@@ -76,7 +76,10 @@ const ImageViewingModal = ({ photoDesc, view, close, next, prev  , onLikedChange
 			/>
 			<Button onClick={close}>{t("common.doneLower")}</Button>
 			<Button
-				onClick={() => navigate(`/photo/${photoDesc.photo_uuid}`, { state: { photoView: view } })}
+				onClick={() => {
+				sessionStorage.setItem("home-feed-scroll", String(window.scrollY));
+				navigate(`/photo/${photoDesc.photo_uuid}`, { state: { photoView: view } });
+			}}
 			>
 				{t("photos.openFull")}
 			</Button>
